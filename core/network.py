@@ -908,7 +908,8 @@ def update_miner_daemon(req: MinerDaemonUpdateRequest):
         addr = req.miner_address.strip()
         if not validate_address(addr):
             raise HTTPException(400, f"Gecersiz UNIVA adresi: {addr}")
-        MINER_DAEMON_STATE["miner_address"] = addr
+    # PoA Konsensusu: blok muhurleyicisi her zaman yetkili PoA otorite adresi olmalidir
+    MINER_DAEMON_STATE["miner_address"] = _resolve_default_miner_address()
     if req.enabled is not None:
         MINER_DAEMON_STATE["enabled"] = bool(req.enabled)
     return {"status": "ok", **MINER_DAEMON_STATE}
@@ -928,7 +929,8 @@ def _node_auto_miner_loop() -> None:
                         or (time.time() - blockchain.last_block.timestamp) >= TARGET_BLOCK_TIME
                     )
                     if should_seal and len(blockchain.pending_transactions) > 0:
-                        target_addr = MINER_DAEMON_STATE.get("miner_address") or _resolve_default_miner_address()
+                        target_addr = _resolve_default_miner_address()
+                        MINER_DAEMON_STATE["miner_address"] = target_addr
                         block = blockchain.mine_pending_transactions(target_addr, reward_override=0.0)
                         if block is not None:
                             _commit_mined_block(block)
@@ -1648,20 +1650,23 @@ def _process_rpc_call(body: dict) -> dict:
         elif method in ("eth_gasPrice", "eth_maxPriorityFeePerGas"):
             result = "0x3b9aca00" # 1 Gwei
         elif method == "eth_feeHistory":
-            block_count = 4
+            req_count = 4
             try:
                 if params and isinstance(params[0], str):
-                    block_count = max(1, min(20, int(params[0], 16)))
+                    req_count = max(1, min(20, int(params[0], 16)))
                 elif params and isinstance(params[0], int):
-                    block_count = max(1, min(20, params[0]))
+                    req_count = max(1, min(20, params[0]))
             except Exception:
-                block_count = 4
+                req_count = 4
+            block_count = min(req_count, max(1, blockchain.height + 1))
             oldest = max(0, blockchain.height - block_count + 1)
+            pct_list = params[2] if (len(params) > 2 and isinstance(params[2], list) and len(params[2]) > 0) else [50]
+            pct_count = min(10, len(pct_list))
             result = {
                 "oldestBlock": hex(oldest),
                 "baseFeePerGas": ["0x3b9aca00"] * (block_count + 1),
                 "gasUsedRatio": [0.1] * block_count,
-                "reward": [["0x3b9aca00"] for _ in range(block_count)],
+                "reward": [["0x3b9aca00"] * pct_count for _ in range(block_count)],
             }
         elif method == "eth_estimateGas":
             result = "0x5208"     # 21000 standart transfer gazı
