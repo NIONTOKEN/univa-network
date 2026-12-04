@@ -5063,7 +5063,6 @@ Block Explorer: https://univa-network-l1.vercel.app
 
     function canonicalTxMessageJS(tx) {
       const pyF = n => {
-        if (Number.isInteger(n)) return n.toFixed(1);
         const s = String(n);
         return s.replace(/e-(\d)$/, 'e-0$1');
       };
