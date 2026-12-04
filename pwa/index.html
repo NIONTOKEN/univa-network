@@ -3163,7 +3163,8 @@ Block Explorer: https://univa-network-l1.vercel.app
 
     // ─── STATE MANAGEMENT & UNIFIED GLOBAL NODE BRIDGE ───
     const PUBLIC_TUNNEL_URL = 'https://maryland-critical-florist-collaborative.trycloudflare.com';
-    const LOCAL_NODE_URL = 'http://127.0.0.1:5050';
+    const IS_LOCALHOST = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    const LOCAL_NODE_URL = (IS_LOCALHOST && window.location.port === '5050') ? window.location.origin : 'http://127.0.0.1:5050';
     (function syncQueryNodeParam() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -3176,7 +3177,6 @@ Block Explorer: https://univa-network-l1.vercel.app
       } catch (e) {}
     })();
 
-    const IS_LOCALHOST = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
     const DEFAULT_NODE = IS_LOCALHOST
       ? LOCAL_NODE_URL
       : (localStorage.getItem('univa_node_url') || PUBLIC_TUNNEL_URL);
@@ -3269,6 +3269,14 @@ Block Explorer: https://univa-network-l1.vercel.app
         const res = await fetch(baseUrl + endpoint, { ...options, headers, signal: controller.signal });
         clearTimeout(timeout);
         if (res.ok) return await res.json();
+        if (res.status >= 400 && res.status < 500) {
+          try {
+            const errJson = await res.json();
+            return Object.assign({ status: 'error', http_status: res.status }, errJson || {});
+          } catch (_) {
+            return { status: 'error', http_status: res.status, detail: `HTTP ${res.status}` };
+          }
+        }
       } catch (err) {
         clearTimeout(timeout);
       }
@@ -5054,7 +5062,11 @@ Block Explorer: https://univa-network-l1.vercel.app
     }
 
     function canonicalTxMessageJS(tx) {
-      const pyF = n => Number.isInteger(n) ? n.toFixed(1) : String(n);
+      const pyF = n => {
+        if (Number.isInteger(n)) return n.toFixed(1);
+        const s = String(n);
+        return s.replace(/e-(\d)$/, 'e-0$1');
+      };
       const t = tx.type || 'transfer';
       if (t === 'offline_reserve') {
         return `{"amount":${pyF(tx.amount)},"expires_at":${tx.expires_at},"fee":${pyF(tx.fee)},"from":${JSON.stringify(tx.from)},"nonce":${tx.nonce},"public_key":${JSON.stringify(tx.public_key)},"type":"offline_reserve"}`;
