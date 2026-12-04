@@ -31,17 +31,38 @@ CHAIN_PATH = os.environ.get("UNIVA_CHAIN_FILE", NET_CFG["default_chain_file"])
 blockchain = Blockchain(auto_load_path=CHAIN_PATH, network=NET_CFG["network_id"])
 app = FastAPI(title="UNIVA L1 Unified Node API", version="4.0.0")
 
+_ALLOWED_CORS_ORIGINS = [
+    o.strip()
+    for o in os.environ.get(
+        "UNIVA_CORS_ORIGINS",
+        "http://127.0.0.1:5050,http://localhost:5050,http://127.0.0.1:3000,https://univa-network-l1.vercel.app",
+    ).split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_ALLOWED_CORS_ORIGINS,
+    allow_origin_regex=r"^(chrome-extension|moz-extension)://.*$",
     allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-Univa-Country", "X-Univa-Session"],
 )
 
 _RATE_BUCKETS: Dict[str, List[float]] = {}
 _ACTIVE_CLIENTS: Dict[str, Dict[str, Any]] = {}
 _MASTER_FAIL_BUCKETS: Dict[str, List[float]] = {}
+_MASTER_SESSION_SECRET = os.urandom(32)
+
+
+def _sign_master_session(address: str, now_ts: float) -> str:
+    session_ts = str(int(now_ts))
+    session_sig = hmac.new(
+        _MASTER_SESSION_SECRET,
+        f"MASTER|{address}|{session_ts}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return f"{session_ts}.{session_sig}"
 MASTER_AUTH_FILE = os.path.join(BASE_DIR, "univa_master_auth.json")
 
 _COUNTRY_MAP = {
@@ -358,17 +379,14 @@ def _get_effective_balance(address: str) -> float:
 
 
 def _resolve_default_miner_address() -> str:
-    wallet_path = os.path.join(BASE_DIR, "univa_wallet.json")
-    try:
-        if os.path.exists(wallet_path):
-            with open(wallet_path, "r", encoding="utf-8") as wf:
-                wdata = json.load(wf)
-            addr = (wdata.get("address") or "").strip()
-            if addr.startswith("univa"):
-                return addr
-    except Exception:
-        pass
-    return "univaf63aua23vxdvcmvkunx66yzh2"
+    from core.config import load_genesis_manifest
+    manifest = load_genesis_manifest(BASE_DIR)
+    allocs = manifest.get("allocations", [])
+    if allocs:
+        addr = (allocs[0].get("address") or "").strip()
+        if addr.startswith("univa"):
+            return addr
+    return "univa0000000000univa"
 
 
 MINER_LOCK = threading.Lock()
@@ -714,90 +732,42 @@ async def master_wallet_auth(request: Request):
         _MASTER_FAIL_BUCKETS[client_ip] = fails
         raise HTTPException(401, "Gecersiz kullanici adi veya PIN")
 
-    wallet_file = os.path.join(BASE_DIR, "univa_wallet.json")
-    if not os.path.exists(wallet_file):
-        raise HTTPException(404, "Master cuzdan dosyasi bulunamadi")
-
-    if not os.path.exists(MASTER_AUTH_FILE):
-        direct_ip = request.client.host if request.client else ""
-        has_proxy_hdr = bool(request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for"))
-        is_loopback = (direct_ip in ("127.0.0.1", "::1", "localhost")) and not has_proxy_hdr
-        init_tok_env = os.environ.get("UNIVA_MASTER_INIT_TOKEN", "").strip()
-        req_init_tok = request.headers.get("x-univa-init-token", "").strip()
-        has_valid_init_tok = bool(init_tok_env and req_init_tok and hmac.compare_digest(req_init_tok, init_tok_env))
-        if not (is_loopback or has_valid_init_tok):
-            raise HTTPException(
-                403,
-                "Ilk Master PIN yalnizca yerel ana dugumden (localhost) veya gecerli X-Univa-Init-Token ile olusturulabilir.",
-            )
-        salt_hex = secrets.token_hex(16)
-        dk_hex = hashlib.pbkdf2_hmac("sha256", pin.encode("utf-8"), bytes.fromhex(salt_hex), 200_000).hex()
-        with open(MASTER_AUTH_FILE, "w", encoding="utf-8") as f:
-            json.dump({"username": "kaya", "salt": salt_hex, "hash": dk_hex, "created_at": now}, f, indent=2)
-        expected_hash = dk_hex
-    else:
-        with open(MASTER_AUTH_FILE, "r", encoding="utf-8") as f:
-            auth_rec = json.load(f)
-        salt_hex = auth_rec.get("salt", "")
-        expected_hash = auth_rec.get("hash", "")
-        cand_hash = hashlib.pbkdf2_hmac("sha256", pin.encode("utf-8"), bytes.fromhex(salt_hex), 200_000).hex()
-        if not hmac.compare_digest(cand_hash, expected_hash):
+    enc_vault = os.path.join(BASE_DIR, "vaults", "fatih_kaya.enc.json")
+    if os.path.exists(enc_vault):
+        try:
+            w = UnivaWallet.load_encrypted(enc_vault, pin)
+        except Exception:
             fails.append(now)
             _MASTER_FAIL_BUCKETS[client_ip] = fails
-            raise HTTPException(401, "Master PIN hatali! Erisim reddedildi.")
+            raise HTTPException(401, "Kasa parolasi hatali! setup_genesis.py ile belirlediginiz parolayi girin.")
+        _MASTER_FAIL_BUCKETS[client_ip] = []
+        from core.wallet import encrypt_wallet_dict
+        enc_payload = encrypt_wallet_dict({"private_key": w.private_key}, pin)
+        return {
+            "status": "ok",
+            "role": "MASTER_ADMIN",
+            "address": w.address,
+            "evm_address": w.evm_address,
+            "public_key": w.public_key,
+            "encrypted_private_key": enc_payload,
+            "vault_salt": enc_payload["salt"],
+            "session_token": _sign_master_session(w.address, now),
+            "balance": _get_effective_balance(w.address),
+        }
 
-    _MASTER_FAIL_BUCKETS[client_ip] = []
-    w = UnivaWallet.load(wallet_file)
-    from core.wallet import encrypt_wallet_dict
-    enc_payload = encrypt_wallet_dict({"private_key": w.private_key}, pin)
-    session_key = hashlib.sha256(expected_hash.encode("utf-8")).digest()
-    session_ts = str(int(now))
-    session_sig = hmac.new(session_key, f"MASTER|{w.address}|{session_ts}".encode("utf-8"), hashlib.sha256).hexdigest()
-    return {
-        "status": "ok",
-        "role": "MASTER_ADMIN",
-        "address": w.address,
-        "evm_address": w.evm_address,
-        "public_key": w.public_key,
-        "encrypted_private_key": enc_payload,
-        "vault_salt": enc_payload["salt"],
-        "session_token": f"{session_ts}.{session_sig}",
-        "balance": _get_effective_balance(w.address),
-    }
+    raise HTTPException(
+        404,
+        "v5.0 Guvenlik Modu: Sunucuda duz metin cuzdan tutulmuyor. Tarayicidan yeni cuzdan olusturun veya vaults/fatih_kaya.enc.json dosyasini yerel klasorde tutun.",
+    )
 
 
 @app.post("/api/v1/wallet/create")
 async def create_or_recover_wallet(request: Request):
-    """
-    Kullaniciya tek ve kalici bir secp256k1 ECDSA cuzdani uretir veya
-    mevcut private_key ile ayni L1 adresini geri yukler (yalnizca yerel/legacy modda).
-    """
-    direct_ip = request.client.host if request.client else ""
-    has_proxy = bool(request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for"))
-    is_loopback = (direct_ip in ("127.0.0.1", "::1", "localhost")) and not has_proxy
-    if os.environ.get("UNIVA_ALLOW_LEGACY_SERVER_SIGN") != "1" and not is_loopback:
-        raise HTTPException(
-            403,
-            "Guvenlik Politikasi (P0): Yeni cuzdanlar ve ozel anahtarlar yalnizca istemci cihazda uretilir.",
-        )
-    from core.wallet import UnivaWallet
-    try:
-        data = await request.json()
-    except Exception:
-        data = {}
-    priv_hex = (data.get("private_key") or "").strip()
-    try:
-        w = UnivaWallet(private_key_hex=priv_hex if len(priv_hex) == 64 else None)
-    except Exception:
-        w = UnivaWallet()
-    return {
-        "status": "ok",
-        "address": w.address,
-        "evm_address": w.evm_address,
-        "public_key": w.public_key,
-        "private_key": w.private_key,
-        "balance": _get_effective_balance(w.address),
-    }
+    """P0 Security Policy: Wallets and private keys are generated strictly client-side."""
+    raise HTTPException(
+        403,
+        "Guvenlik Politikasi (P0): Yeni cuzdanlar ve ozel anahtarlar yalnizca istemci cihazda uretilir.",
+    )
 
 
 PUBKEY_BINDINGS_FILE = os.path.join(BASE_DIR, "univa_pubkey_bindings.json")
@@ -858,34 +828,10 @@ async def submit_transaction(request: Request):
     # P0 Guvenlik Politikasi: Ozel anahtar sunucuya gonderilemez; imza istemcide uretilir
     priv_key = (tx.get("private_key") or data.get("private_key") or "").strip()
     if priv_key:
-        if os.environ.get("UNIVA_ALLOW_LEGACY_SERVER_SIGN") != "1":
-            raise HTTPException(
-                400,
-                "Guvenlik Politikasi (P0): Ozel anahtar sunucuya gonderilemez; islemi istemci tarafinda imzalayip gonderin.",
-            )
-    if ("signature" not in tx or not tx.get("signature")) and len(priv_key) == 64:
-        try:
-            w = UnivaWallet(private_key_hex=priv_key)
-            allowed_senders = {
-                w.address,
-                w.evm_address,
-                derive_pwa_address(priv_key),
-                derive_pwa_evm_address(priv_key),
-            }
-            req_from = (tx.get("from") or "").strip()
-            if req_from and req_from not in allowed_senders:
-                raise HTTPException(400, "Ozel anahtar bu cuzdan adresine ait degil!")
-            sender_addr = req_from if req_from in allowed_senders else w.address
-            _save_pubkey_binding(w.public_key, sender_addr, derive_pwa_address(priv_key), derive_pwa_evm_address(priv_key))
-            tx = blockchain.create_transaction(
-                w, tx.get("to"), float(tx.get("amount", 0)), float(tx.get("fee", 0.0)), from_address=sender_addr
-            )
-        except ValueError as ve:
-            raise HTTPException(400, str(ve))
-        except HTTPException:
-            raise
-        except Exception as e:
-            raise HTTPException(400, f"Imzalama hatasi: {e}")
+        raise HTTPException(
+            400,
+            "Guvenlik Politikasi (P0): Ozel anahtar sunucuya gonderilemez; islemi istemci tarafinda imzalayip gonderin.",
+        )
 
     # P5 Offline Reservation Guard: aktif cevrimdisi rezervasyonda kilitli fonlar normal /tx ile harcanamaz
     tx_sender = (tx.get("from") or "").strip()
@@ -969,28 +915,28 @@ def update_miner_daemon(req: MinerDaemonUpdateRequest):
 
 
 def _node_auto_miner_loop() -> None:
-    """Background PC Full Node daemon that mines a block every TARGET_BLOCK_TIME seconds even when browser is closed."""
+    """Background PoA sealer that seals a block only when pending transactions exist."""
     from core.blockchain import TARGET_BLOCK_TIME
     MINER_DAEMON_STATE["running"] = True
     time.sleep(3.0)
     while True:
         try:
-            if MINER_DAEMON_STATE.get("enabled", True):
+            if MINER_DAEMON_STATE.get("enabled", True) and len(blockchain.pending_transactions) > 0:
                 with MINER_LOCK:
-                    should_mine = (
+                    should_seal = (
                         blockchain.height < 1
                         or (time.time() - blockchain.last_block.timestamp) >= TARGET_BLOCK_TIME
                     )
-                    if should_mine:
+                    if should_seal and len(blockchain.pending_transactions) > 0:
                         target_addr = MINER_DAEMON_STATE.get("miner_address") or _resolve_default_miner_address()
-                        block = blockchain.mine_pending_transactions(target_addr, reward_override=None)
+                        block = blockchain.mine_pending_transactions(target_addr, reward_override=0.0)
                         if block is not None:
                             _commit_mined_block(block)
                             MINER_DAEMON_STATE["blocks_mined"] += 1
                             MINER_DAEMON_STATE["last_mined_height"] = block.index
                             MINER_DAEMON_STATE["last_mined_at"] = time.time()
         except Exception as exc:
-            print(f"[AUTO-MINER] Hata: {exc}")
+            print(f"[POA-SEALER] Hata: {exc}")
         time.sleep(2.0)
 
 
@@ -1001,7 +947,7 @@ def _start_auto_miner_on_startup():
     if not MINER_DAEMON_STATE.get("running"):
         t = threading.Thread(target=_node_auto_miner_loop, daemon=True, name="UNIVA-AutoMiner-Daemon")
         t.start()
-        print(f"[AUTO-MINER] 7/24 Arka Plan PC Madencisi aktif -> {MINER_DAEMON_STATE['miner_address']}")
+        print(f"[POA-SEALER] Arka plan PoA blok muhurleyici aktif -> {MINER_DAEMON_STATE['miner_address']}")
 
 
 @app.post("/mine/{miner_address}")
@@ -1837,7 +1783,6 @@ def _process_rpc_call(body: dict) -> dict:
                     "uncles": [],
                 }
         elif method == "eth_sendRawTransaction":
-            # P6 Honest Execution Guard: NEVER return a fake hash for unverified/unexecuted RLP bytes!
             if not params:
                 raise _RpcError(-32602, "eth_sendRawTransaction requires raw transaction payload")
             raw_tx = params[0]
@@ -1851,18 +1796,20 @@ def _process_rpc_call(body: dict) -> dict:
                         parsed_tx = json.loads(cleaned)
                     except Exception:
                         parsed_tx = None
-                elif cleaned.startswith("0x") or cleaned.startswith("0X"):
+                elif cleaned.startswith(("0x", "0X")):
                     try:
                         decoded_utf8 = bytes.fromhex(cleaned[2:]).decode("utf-8")
                         if decoded_utf8.startswith("{"):
                             parsed_tx = json.loads(decoded_utf8)
                     except Exception:
                         parsed_tx = None
+                    if parsed_tx is None:
+                        from core.transaction import decode_evm_raw_tx
+                        parsed_tx = decode_evm_raw_tx(cleaned, expected_chain_id=blockchain.chain_id)
             if not isinstance(parsed_tx, dict):
                 raise _RpcError(
                     -32000,
-                    "UNIVA is a native SHA-256 PoW Layer-1 (not an EVM RLP execution VM). "
-                    "Submit a secp256k1-signed UNIVA transaction JSON (or hex-encoded UNIVA JSON) via /tx or sendrawtransaction.",
+                    "Invalid transaction format: expected signed Ethereum RLP (0x...) or UNIVA JSON.",
                 )
             if not blockchain.add_transaction(parsed_tx):
                 raise _RpcError(-32000, "UNIVA L1 mempool rejected transaction (invalid signature, nonce, or balance)")
@@ -2354,3 +2301,207 @@ async def rpc(request: Request):
     if isinstance(body, dict):
         return _process_rpc_call(body)
     return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
+
+
+# ─── ETH MAINNET PRESALE AUTO-VERIFIER (v5.0) ────────────────────────────────
+from core.presale import EthPresaleManager
+
+presale_mgr = EthPresaleManager()
+
+
+class PresaleClaimRequest(BaseModel):
+    eth_tx_hash: str
+    univa_address: str
+
+
+@app.get("/api/v1/presale/info")
+def get_presale_info():
+    return presale_mgr.get_info(blockchain=blockchain)
+
+
+@app.post("/api/v1/presale/claim")
+def claim_presale_tokens(req: PresaleClaimRequest):
+    res = presale_mgr.verify_and_claim(
+        eth_tx_hash=req.eth_tx_hash,
+        univa_address=req.univa_address,
+        blockchain=blockchain,
+    )
+    if not res.get("success"):
+        raise HTTPException(status_code=400, detail=res.get("error", "On satis dogrulanamadi"))
+    return {"status": "ok", "claim": res.get("claim")}
+
+
+# ─── TELEGRAM MINI APP GAME (PoA SEAL ARENA - 100,000 UNIVA POOL) ─────────────
+from core.game import UnivaGameEngine, verify_telegram_init_data
+
+game_engine = UnivaGameEngine()
+
+
+def _resolve_game_player(request: Request, init_data: str = "", demo_id: str = "") -> tuple:
+    if init_data:
+        tg_user = verify_telegram_init_data(init_data, game_engine.bot_token)
+        if not tg_user:
+            raise HTTPException(401, "Gecersiz Telegram initData imzasi")
+        uid = str(tg_user.get("id", "tg_user"))
+        uname = tg_user.get("username") or tg_user.get("first_name") or f"TG-{uid[-4:]}"
+        return uid, uname
+    direct_ip = request.client.host if request.client else ""
+    has_proxy = bool(request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for"))
+    if (direct_ip in ("127.0.0.1", "::1", "localhost")) and not has_proxy:
+        did = (demo_id or "local_player").strip()[:32]
+        return f"local:{did}", did
+    raise HTTPException(401, "Bu oyun yalnizca Telegram Mini App uzerinden dogrulanmis oturumla oynanabilir.")
+
+
+class GamePlayRequest(BaseModel):
+    init_data: str = ""
+    demo_id: str = ""
+    precision_score: int = 50
+    ref_by: str = ""
+
+
+class GameTaskRequest(BaseModel):
+    init_data: str = ""
+    demo_id: str = ""
+    task_id: str
+
+
+class GameClaimRequest(BaseModel):
+    init_data: str = ""
+    demo_id: str = ""
+    univa_address: str
+
+
+@app.get("/game.html")
+def serve_game_html():
+    game_path = os.path.join(PWA_DIR, "game.html")
+    if os.path.exists(game_path):
+        return FileResponse(game_path, media_type="text/html")
+    raise HTTPException(404, "game.html not found")
+
+
+@app.post("/api/v1/game/state")
+def api_game_state(req: GamePlayRequest, request: Request):
+    uid, uname = _resolve_game_player(request, req.init_data, req.demo_id)
+    return game_engine.get_player_state(uid, uname)
+
+
+@app.post("/api/v1/game/play")
+def api_game_play(req: GamePlayRequest, request: Request):
+    uid, uname = _resolve_game_player(request, req.init_data, req.demo_id)
+    res = game_engine.play_round(uid, req.precision_score, uname, req.ref_by)
+    if not res.get("success"):
+        raise HTTPException(400, res.get("error", "Oyun hamlesi reddedildi"))
+    return res
+
+
+@app.post("/api/v1/game/task")
+def api_game_task(req: GameTaskRequest, request: Request):
+    uid, uname = _resolve_game_player(request, req.init_data, req.demo_id)
+    res = game_engine.complete_task(uid, req.task_id, uname)
+    if not res.get("success"):
+        raise HTTPException(400, res.get("error", "Gorev tamamlanamadi"))
+    return res
+
+
+@app.post("/api/v1/game/claim")
+def api_game_claim(req: GameClaimRequest, request: Request):
+    uid, _ = _resolve_game_player(request, req.init_data, req.demo_id)
+    res = game_engine.claim_univa(uid, req.univa_address, blockchain=blockchain)
+    if not res.get("success"):
+        raise HTTPException(400, res.get("error", "Odul cekilemedi"))
+    return res
+
+
+@app.get("/api/v1/tokenomics/live")
+def api_tokenomics_live():
+    """Return 100% real on-chain per-category Tokenomics tracking and live TX feed."""
+    from core.config import MAX_SUPPLY, load_genesis_manifest
+    from core.wallet import normalize_address
+
+    manifest = load_genesis_manifest(BASE_DIR)
+    allocs = manifest.get("allocations", [])
+    addr_to_cat = {}
+    categories = []
+
+    for idx, item in enumerate(allocs):
+        addr = (item.get("address") or "").strip()
+        norm = normalize_address(addr)
+        cat_info = {
+            "id": item.get("id") or f"cat_{idx}",
+            "label": item.get("label") or addr,
+            "address": addr,
+            "allocated": float(item.get("amount", 0.0)),
+            "distributed": 0.0,
+            "pending_out": 0.0,
+            "remaining": blockchain.get_balance(addr),
+            "locked": blockchain.get_vesting_info(addr).get("locked_amount", 0.0),
+            "vested": bool(item.get("vested", False)),
+            "txs": [],
+        }
+        addr_to_cat[norm] = cat_info
+        categories.append(cat_info)
+
+    feed = []
+    for blk in blockchain.chain[1:]:
+        for tx in blk.transactions:
+            ttype = tx.get("type", "transfer")
+            if ttype == "coinbase":
+                continue
+            f_norm = normalize_address(tx.get("from", ""))
+            t_norm = normalize_address(tx.get("to", ""))
+            amt = float(tx.get("amount", 0.0))
+            ts = float(tx.get("timestamp") or blk.timestamp)
+            cat_match = addr_to_cat.get(f_norm) or addr_to_cat.get(t_norm)
+            if cat_match:
+                tx_rec = {
+                    "category_id": cat_match["id"],
+                    "category_label": cat_match["label"],
+                    "tx_id": tx.get("tx_id", ""),
+                    "type": ttype,
+                    "from": tx.get("from", ""),
+                    "to": tx.get("to", ""),
+                    "amount": amt,
+                    "timestamp": ts,
+                    "block_index": blk.index,
+                    "status": "CONFIRMED",
+                }
+                cat_match["txs"].append(tx_rec)
+                if f_norm == normalize_address(cat_match["address"]):
+                    cat_match["distributed"] = round(cat_match["distributed"] + amt, 8)
+                feed.append(tx_rec)
+
+    for tx in blockchain.pending_transactions:
+        f_norm = normalize_address(tx.get("from", ""))
+        t_norm = normalize_address(tx.get("to", ""))
+        amt = float(tx.get("amount", 0.0))
+        cat_match = addr_to_cat.get(f_norm) or addr_to_cat.get(t_norm)
+        if cat_match:
+            tx_rec = {
+                "category_id": cat_match["id"],
+                "category_label": cat_match["label"],
+                "tx_id": tx.get("tx_id", ""),
+                "type": tx.get("type", "transfer"),
+                "from": tx.get("from", ""),
+                "to": tx.get("to", ""),
+                "amount": amt,
+                "timestamp": float(tx.get("timestamp") or time.time()),
+                "block_index": None,
+                "status": "PENDING",
+            }
+            cat_match["txs"].append(tx_rec)
+            if f_norm == normalize_address(cat_match["address"]):
+                cat_match["pending_out"] = round(cat_match["pending_out"] + amt, 8)
+            feed.append(tx_rec)
+
+    for c in categories:
+        c["txs"] = list(reversed(c["txs"]))[:25]
+    feed.sort(key=lambda x: x["timestamp"], reverse=True)
+
+    return {
+        "node_online": True,
+        "total_supply": MAX_SUPPLY,
+        "block_height": blockchain.height,
+        "categories": categories,
+        "feed": feed[:30],
+    }

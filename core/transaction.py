@@ -414,6 +414,76 @@ def _valid_int_nonneg(val) -> bool:
     return isinstance(val, int) and not isinstance(val, bool) and val >= 0
 
 
+def decode_evm_raw_tx(raw_hex: str, expected_chain_id: Optional[int] = 210001) -> Optional[dict]:
+    """Decode & recover sender for a signed Ethereum RLP tx (Legacy/EIP-155/EIP-2930/EIP-1559)."""
+    try:
+        from eth_account import Account
+        from eth_account.typed_transactions import TypedTransaction
+        from eth_utils import keccak
+        from hexbytes import HexBytes
+        import rlp
+
+        s = str(raw_hex or "").strip()
+        if not s.startswith(("0x", "0X")):
+            return None
+        raw = bytes.fromhex(s[2:])
+        if not raw:
+            return None
+
+        sender = Account.recover_transaction(raw).lower()
+        tx_hash = keccak(raw).hex()
+
+        if raw[0] < 0x80:
+            d = TypedTransaction.from_bytes(HexBytes(raw)).as_dict()
+            chain_id = int(d.get("chainId", 0))
+            nonce = int(d.get("nonce", 0))
+            to_val = d.get("to")
+            raw_to = to_val.hex() if hasattr(to_val, "hex") else str(to_val or "")
+            to_hex = (raw_to if raw_to.startswith("0x") else ("0x" + raw_to)).lower()
+            value_wei = int(d.get("value", 0))
+            gas = int(d.get("gas", 21000))
+            gas_price = int(d.get("maxFeePerGas") or d.get("gasPrice") or 0)
+        else:
+            fields = rlp.decode(raw)
+            if len(fields) != 9:
+                return None
+            nonce = int.from_bytes(fields[0], "big")
+            gas_price = int.from_bytes(fields[1], "big")
+            gas = int.from_bytes(fields[2], "big")
+            to_bytes = fields[3]
+            if len(to_bytes) != 20:
+                return None
+            to_hex = "0x" + to_bytes.hex().lower()
+            value_wei = int.from_bytes(fields[4], "big")
+            v = int.from_bytes(fields[6], "big")
+            chain_id = (v - 35) // 2 if v >= 35 else 0
+
+        if expected_chain_id is not None and chain_id not in (0, int(expected_chain_id)):
+            return None
+        if not (to_hex.startswith("0x") and len(to_hex) == 42):
+            return None
+
+        amount = round(value_wei / 1e18, 8)
+        fee = round((gas * gas_price) / 1e18, 8)
+        if amount <= 0 or fee < 0:
+            return None
+
+        return {
+            "type": "transfer",
+            "from": sender,
+            "to": to_hex,
+            "amount": amount,
+            "fee": fee,
+            "nonce": nonce,
+            "tx_id": tx_hash,
+            "evm_raw_tx": "0x" + raw.hex(),
+            "public_key": "",
+            "signature": "evm_rlp",
+        }
+    except Exception:
+        return None
+
+
 def verify_transaction(tx: dict, network: str = "mainnet") -> bool:
     """Stateless cryptographic verification using the exact consensus canonical message."""
     if not isinstance(tx, dict):
@@ -425,6 +495,20 @@ def verify_transaction(tx: dict, network: str = "mainnet") -> bool:
         from core.wallet import get_valid_sender_addresses, normalize_address, validate_address
 
         if tx_type == "transfer":
+            if tx.get("evm_raw_tx"):
+                decoded = decode_evm_raw_tx(tx["evm_raw_tx"], expected_chain_id=None)
+                if not decoded:
+                    return False
+                return (
+                    normalize_address(tx.get("from", "")) == normalize_address(decoded["from"])
+                    and normalize_address(tx.get("to", "")) == normalize_address(decoded["to"])
+                    and abs(float(tx.get("amount", -1)) - float(decoded["amount"])) <= 1e-8
+                    and abs(float(tx.get("fee", -1)) - float(decoded["fee"])) <= 1e-8
+                    and int(tx.get("nonce", -1)) == int(decoded["nonce"])
+                    and str(tx.get("tx_id", "")).lower() == str(decoded["tx_id"]).lower()
+                    and validate_address(tx["from"], network=network)
+                    and validate_address(tx["to"], network=network)
+                )
             required = ("from", "to", "amount", "fee", "nonce", "public_key", "signature", "tx_id")
             if any(k not in tx for k in required):
                 return False

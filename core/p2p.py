@@ -420,8 +420,11 @@ async def handle_get_chain(ws, peer_id: str, payload: dict):
     print(f"[P2P] {len(blocks)} blok gönderildi (from={from_h}) → {peer_id}")
 
 
+_pending_reorg_chains: Dict[str, List[dict]] = {}
+
+
 async def handle_chain_response(ws, peer_id: str, payload: dict):
-    """Incremental sync or heaviest-valid-chain fork reorganization with pagination."""
+    """Incremental sync or heaviest-valid-chain fork reorganization with full-chain pagination."""
     if not _blockchain_ref:
         return
     blocks = payload.get("blocks", [])
@@ -429,20 +432,38 @@ async def handle_chain_response(ws, peer_id: str, payload: dict):
         record_peer_misbehavior(peer_id, 50, "oversized_chain_response")
         return
     if not blocks:
+        _pending_reorg_chains.pop(peer_id, None)
         return
 
     from core.blockchain import Block
     their_tip_h = int(payload.get("height", _blockchain_ref.height) or 0)
+    first_idx = blocks[0].get("index", -1) if isinstance(blocks[0], dict) else -1
 
-    # Full chain from Genesis -> evaluate fork reorganization via cumulative PoW chainwork
-    if isinstance(blocks[0], dict) and blocks[0].get("index") == 0:
-        if _blockchain_ref.replace_chain(blocks):
+    # Paginated full-chain reorg assembly (supports chains > MAX_SYNC_BLOCKS)
+    if first_idx == 0 or peer_id in _pending_reorg_chains:
+        if first_idx == 0:
+            _pending_reorg_chains[peer_id] = list(blocks)
+        else:
+            acc = _pending_reorg_chains[peer_id]
+            expected_next = acc[-1].get("index", -1) + 1 if acc else 0
+            if first_idx == expected_next:
+                acc.extend(blocks)
+            else:
+                _pending_reorg_chains.pop(peer_id, None)
+                return
+
+        assembled = _pending_reorg_chains[peer_id]
+        last_idx = assembled[-1].get("index", 0) if assembled else 0
+        if len(blocks) == MAX_SYNC_BLOCKS and last_idx < their_tip_h:
+            await ws.send(make_msg("get_chain", {"from_height": last_idx + 1}))
+            return
+
+        _pending_reorg_chains.pop(peer_id, None)
+        if _blockchain_ref.replace_chain(assembled):
             print(f"[P2P] Reorg tamamlandi: yeni yukseklik={_blockchain_ref.height}")
-            if len(blocks) == MAX_SYNC_BLOCKS and _blockchain_ref.height < their_tip_h:
-                await ws.send(make_msg("get_chain", {"from_height": _blockchain_ref.height + 1}))
         else:
             try:
-                parsed = [Block.from_dict(b) for b in blocks]
+                parsed = [Block.from_dict(b) for b in assembled]
                 ok, _, _ = _blockchain_ref._validate_chain_state(parsed)
                 if not ok:
                     record_peer_misbehavior(peer_id, 50, "invalid_reorg_chain")

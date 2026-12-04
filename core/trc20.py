@@ -223,9 +223,8 @@ class MultiChainAddress:
 
     @staticmethod
     def sol_address_from_seed(seed_str: str) -> str:
-        """Derive a deterministic 32-byte Base58 Solana public key address."""
-        digest = hashlib.sha256(("UNIVA_SOL_ED25519:" + (seed_str or "").strip().lower()).encode("utf-8")).digest()
-        return TronAddress.b58encode(digest)
+        """Disabled in v5.0: SHA256-derived addresses lack an Ed25519 private key."""
+        return ""
 
     @classmethod
     def derive_all_addresses(
@@ -510,72 +509,17 @@ class TRC20Gateway:
         return new_deposits
 
     def register_user_deposit(self, tx_id: str, univa_user: str, amount_usdt: float, from_address: str) -> Dict[str, Any]:
-        """
-        Explicitly registers a verified deposit credited to a specific UNIVA username/wallet.
-        """
-        clean_tx = tx_id.strip().lower()
-        if clean_tx in self.state["processed_deposits"]:
-            return {
-                "success": False,
-                "error": "This TRC-20 transaction hash has already been credited (replay protected).",
-                "deposit": self.state["processed_deposits"][clean_tx]
-            }
-
-        record = {
-            "tx_id": clean_tx,
-            "univa_user": univa_user,
-            "from_tron": from_address,
-            "amount_usdt": float(amount_usdt),
-            "timestamp": time.time(),
-            "status": "CREDITED",
-            "credited_univa": True
-        }
-        self.state["processed_deposits"][clean_tx] = record
-        self.state["stats"]["total_deposited_usdt"] += float(amount_usdt)
-        self.state["stats"]["deposit_count"] += 1
-        self._save_state()
-
+        """Disabled in v5.0 security hardening: manual/unverified deposit crediting is disabled."""
         return {
-            "success": True,
-            "deposit": record
+            "success": False,
+            "error": "Disabled in v5.0 security mode: unverified cross-chain deposit crediting is disabled."
         }
 
     def request_withdrawal(self, univa_user: str, destination_tron_address: str, amount_usdt: float) -> Dict[str, Any]:
-        """
-        Validates and registers an outbound USDT withdrawal to a TRON address.
-        """
-        if not TronAddress.is_valid(destination_tron_address):
-            return {
-                "success": False,
-                "error": f"Invalid destination TRON address: {destination_tron_address}"
-            }
-        if amount_usdt < 1.0:
-            return {
-                "success": False,
-                "error": "Minimum withdrawal amount is 1.00 USDT."
-            }
-
-        withdrawal_id = f"w-{int(time.time())}-{hashlib.sha256(f'{univa_user}{amount_usdt}{time.time()}'.encode()).hexdigest()[:10]}"
-        record = {
-            "withdrawal_id": withdrawal_id,
-            "univa_user": univa_user,
-            "destination_tron": destination_tron_address,
-            "amount_usdt": float(amount_usdt),
-            "network": self.config["name"],
-            "fee_usdt": 1.0,  # Standard network fee
-            "net_amount": float(amount_usdt) - 1.0,
-            "status": "QUEUED_HOT_WALLET",
-            "requested_at": time.time()
-        }
-
-        self.state["pending_withdrawals"][withdrawal_id] = record
-        self.state["stats"]["total_withdrawn_usdt"] += float(amount_usdt)
-        self.state["stats"]["withdrawal_count"] += 1
-        self._save_state()
-
+        """Disabled in v5.0 security hardening: unbacked hot-wallet withdrawal queue is disabled."""
         return {
-            "success": True,
-            "withdrawal": record
+            "success": False,
+            "error": "Disabled in v5.0 security mode: unbacked cross-chain withdrawal queue is disabled."
         }
 
     def get_stats(self) -> Dict[str, Any]:
@@ -590,18 +534,11 @@ class TRC20Gateway:
         }
 
     def verify_and_credit_tx(self, tx_id: str, univa_user: str) -> Dict[str, Any]:
-        """
-        Directly queries the TRON blockchain for any transaction hash (TRX transfer or TRC-20 USDT transfer),
-        verifies its on-chain SUCCESS status, and credits it to the specified univa_user.
-        Replay protected.
-        """
-        clean_id = tx_id.strip().lower()
-        if clean_id in self.state["processed_deposits"]:
-            return {
-                "success": False,
-                "error": "Bu işlem hash'i daha önce zaten onaylanıp bakiyeye eklendi (tekrar korumalı).",
-                "deposit": self.state["processed_deposits"][clean_id]
-            }
+        """Disabled in v5.0 security hardening: arbitrary tx hash crediting is disabled."""
+        return {
+            "success": False,
+            "error": "Disabled in v5.0 security mode: unverified TRON deposit crediting is disabled."
+        }
 
         payload = {"value": clean_id}
         res = self._request_json(f"{self.endpoints[0]}/wallet/gettransactionbyid", post_data=payload)
@@ -783,13 +720,11 @@ class TRC20Gateway:
         return {"success": True, "deposit": record}
 
     def verify_multichain_tx(self, tx_id: str, chain: str, univa_user: str) -> Dict[str, Any]:
-        """
-        Verifies a live Mainnet transaction hash across TRON, BSC (BNB), ETH, BTC, or SOL
-        and credits the deposit idempotently with replay protection.
-        """
-        raw_id = (tx_id or "").strip()
-        if not raw_id:
-            return {"success": False, "error": "İşlem hash'i (TX ID) boş olamaz."}
+        """Disabled in v5.0 security hardening: arbitrary multichain tx crediting is disabled."""
+        return {
+            "success": False,
+            "error": "Disabled in v5.0 security mode: unverified multichain deposit crediting is disabled."
+        }
 
         target_chain = (chain or "AUTO").strip().upper()
         if target_chain == "AUTO":

@@ -961,6 +961,16 @@
       color: #20242B; overflow-x: auto; position: relative;
     }
 
+    /* 1. LANDING PAGE */
+    .tok-ring-outer { animation: tokSpin 36s linear infinite; transform-origin: 90px 90px; will-change: transform; }
+    .tok-seg { transition: stroke-width 0.22s ease, opacity 0.22s ease; cursor: pointer; }
+    .tok-seg:hover { stroke-width: 26; opacity: 0.92; }
+    .tok-flash { animation: tokPulse 0.9s ease-out; }
+    @keyframes tokSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes tokPulse { 0% { filter: drop-shadow(0 0 0 rgba(212,175,55,0)); } 40% { filter: drop-shadow(0 0 18px rgba(212,175,55,0.65)); } 100% { filter: drop-shadow(0 0 0 rgba(212,175,55,0)); } }
+    .tok-cat-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; transition: border-color 0.2s, box-shadow 0.2s; }
+    .tok-cat-card:hover { border-color: #CBD5E1; box-shadow: 0 6px 20px rgba(15,23,42,0.06); }
+
     /* FOOTER */
     footer.main-footer {
       position: relative; z-index: 2;
@@ -1285,41 +1295,13 @@
         <span class="nav-icon-3d"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="10.5" y1="7.5" x2="6.5" y2="16.5"/><line x1="13.5" y1="7.5" x2="17.5" y2="16.5"/><line x1="8" y1="19" x2="16" y2="19"/></svg></span>
         <span class="nav-label">Ağ Merkezi</span>
       </button>
-      <button class="nav-btn" data-view="core" onclick="navigate('core')">
-        <span class="nav-icon-3d"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
-        <span class="nav-label">Çekirdek</span>
-      </button>
-      <button class="nav-btn" data-view="mining" onclick="navigate('mining')">
-        <span class="nav-icon-3d"><svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M3 21l9-9M13 6l5 5"/><path d="M7 3c4 0 8 2 11 5l3 3c-3 3-7 5-11 5"/></svg></span>
-        <span class="nav-label">Madencilik</span>
-      </button>
-      <button class="nav-btn" data-view="pazar" onclick="navigate('pazar')">
-        <span class="nav-icon-3d"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
-        <span class="nav-label">Pazar</span>
-      </button>
-      <button class="nav-btn" data-view="dex" onclick="navigate('dex')">
-        <span class="nav-icon-3d"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
-        <span class="nav-label">DEX Takas</span>
-      </button>
-      <button class="nav-btn" data-view="cex" onclick="navigate('cex')">
-        <span class="nav-icon-3d"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17l-5-5-3 3-4-4"/></svg></span>
-        <span class="nav-label">Borsa (CEX)</span>
-      </button>
-      <button class="nav-btn" data-view="multichain" onclick="navigate('multichain')">
-        <span class="nav-icon-3d"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
-        <span class="nav-label">Çoklu Zincir</span>
-      </button>
-      <button class="nav-btn" data-view="offline" onclick="navigate('offline')">
-        <span class="nav-icon-3d"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg></span>
-        <span class="nav-label">Çevrimdışı</span>
-      </button>
       <button class="nav-btn" data-view="dev" onclick="navigate('dev')">
         <span class="nav-icon-3d"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
         <span class="nav-label">Geliştirici</span>
       </button>
       <button class="nav-btn" data-view="wallet" onclick="navigate('wallet')">
         <span class="nav-icon-3d"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-        <span class="nav-label">Cüzdan Kasası</span>
+        <span class="nav-label">Cüzdan & QR</span>
       </button>
     </nav>
       <button class="nav-scroll-btn" type="button" onclick="scrollTopNav(240)" title="Sağa Kaydır">▶</button>
@@ -1410,19 +1392,12 @@
         <option value="ar">🇸🇦 العربية</option>
       </select>
     </div>
-    <div class="mobile-nav-link" onclick="mobileNav('landing')">Overview <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('dashboard')">Operations Dashboard <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('explorer')">Block Explorer <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('network')">Network Center <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('core')">UNIVA Core Node <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('mining')">Mining Center <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('pazar')">Pazar Yeri (Piyasalar) <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('dex')">DEX Takas (AMM) <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('cex')">Borsa (Mini CEX) <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('multichain')">Multichain Hub <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('offline')">Offline Pay <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('dev')">Developer Portal <span>→</span></div>
-    <div class="mobile-nav-link" onclick="mobileNav('wallet')">Wallet Vault <span>→</span></div>
+    <div class="mobile-nav-link" onclick="mobileNav('landing')">Genel Bakış <span>→</span></div>
+    <div class="mobile-nav-link" onclick="mobileNav('dashboard')">Kontrol Paneli <span>→</span></div>
+    <div class="mobile-nav-link" onclick="mobileNav('explorer')">Blok Gezgini <span>→</span></div>
+    <div class="mobile-nav-link" onclick="mobileNav('network')">Ağ Merkezi & RPC <span>→</span></div>
+    <div class="mobile-nav-link" onclick="mobileNav('dev')">Geliştirici Portalı <span>→</span></div>
+    <div class="mobile-nav-link" onclick="mobileNav('wallet')">Cüzdan & QR <span>→</span></div>
   </div>
 
   <!-- MAIN APP ROUTING VIEWS -->
@@ -1431,28 +1406,9 @@
 
     <!-- 1. LANDING PAGE -->
     <section class="view-section active" id="view-landing">
-      <div class="hero-container univa-hero">
-        <div class="univa-hero-logo-halo" aria-hidden="true"></div>
-        <img src="/logo.png" alt="UNIVA" class="univa-hero-logo" id="univa-hero-logo-mark" decoding="async" />
-        <div class="univa-hero-inner">
-          <div class="hero-content">
-            <div class="hero-tag" data-i18n="Egemen Katman-1 Blokzinciri">Egemen Katman-1 Blokzinciri</div>
-            <h1 class="hero-title" data-i18n="TEK AĞ.<br>SONSUZ İMKANLAR.">TEK AĞ.<br>SONSUZ İMKANLAR.</h1>
-            <p class="hero-desc" data-i18n="UNIVA; merkeziyetsiz ağları, küresel hesaplama gücünü ve egemen dijital değeri Bitcoin seviyesinde güvenlik ve EVM likidite köprüsüyle birleştirmek üzere tasarlanmış bağımsız bir Katman-1 blokzincir altyapısıdır.">
-              UNIVA; merkeziyetsiz ağları, küresel hesaplama gücünü ve egemen dijital değeri Bitcoin seviyesinde güvenlik ve EVM likidite köprüsüyle birleştirmek üzere tasarlanmış bağımsız bir Katman-1 blokzincir altyapısıdır.
-            </p>
-            <div class="hero-buttons">
-              <button class="btn btn-primary" onclick="navigate('dashboard')" data-tooltip="Operasyon ve ağ kontrol panelini aç" data-i18n="UNIVA'yı Keşfet">UNIVA'yı Keşfet</button>
-              <button class="btn btn-metallic" onclick="navigate('network')" data-tooltip="Eşler ve düğüm haritasına göz at" data-i18n="Ağa Katıl">Ağa Katıl</button>
-              <button class="btn btn-outline" onclick="navigate('core')" data-tooltip="Blokzincir çekirdek mimarisini incele" data-i18n="Teknolojiyi İncele">Teknolojiyi İncele</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="content-wrap">
-        <!-- GOOGLE-STYLE UNIVA EXPLORER SEARCH BAR ON HOME PAGE -->
-        <div class="card" style="margin-top:-12px;margin-bottom:24px;">
+      <div class="content-wrap" style="padding-top:24px;">
+        <!-- TOP UNIVA EXPLORER SEARCH BAR -->
+        <div class="card" style="margin-bottom:24px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
             <div style="font-size:0.86rem;font-weight:800;color:#20242B;display:flex;align-items:center;gap:8px;">
               <span>🔍</span> <span data-i18n="UNIVA Blok Gezgini — Anlık Zincir Üzeri Arama">UNIVA Blok Gezgini — Anlık Zincir Üzeri Arama</span>
@@ -1460,50 +1416,161 @@
             <span class="badge badge-native" data-i18n="Blok · İşlem (0x...) · Adres (univa... / 0x...)">Blok · İşlem (0x...) · Adres (univa... / 0x...)</span>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <input class="form-input mono" id="home-explorer-query" style="flex:1;min-width:220px;border-radius:99px;padding:13px 20px;font-size:0.92rem;border:1px solid #C5CCD5;background:#F9FAFB;" placeholder="Blok numarası (ör. 62), İşlem Hash (0x...) veya Cüzdan Adresi (univa... / 0x...) yazın..." onkeydown="if(event.key==='Enter')executeHomeExplorerSearch()" data-tooltip="Aranacak Blok No, TX Hash veya Cüzdan Adresi">
+            <input class="form-input mono" id="home-explorer-query" style="flex:1;min-width:220px;border-radius:99px;padding:13px 20px;font-size:0.92rem;border:1px solid #C5CCD5;background:#F9FAFB;" placeholder="Blok numarası (ör. 1), İşlem Hash (0x...) veya Cüzdan Adresi (univa... / 0x...) yazın..." onkeydown="if(event.key==='Enter')executeHomeExplorerSearch()" data-tooltip="Aranacak Blok No, TX Hash veya Cüzdan Adresi">
             <button class="btn btn-primary" onclick="executeHomeExplorerSearch()" style="border-radius:99px;padding:13px 24px;" data-tooltip="Zincirde arama yap" data-i18n="Gezginde Ara">Gezginde Ara</button>
           </div>
         </div>
 
-        <!-- ARCHITECTURE PILLARS -->
-        <div class="grid-3" style="margin-top:20px;">
-          <div class="card card-accent" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;">
-            <div class="card-title" style="margin:0;">SHA-256 Konsensüsü</div>
-            <span class="badge badge-live">Doğrulanmış PoW</span>
+        <!-- ABOUT UNIVA / WHO WE ARE -->
+        <div class="card" style="margin-top:24px;border:1px solid rgba(59,130,246,0.28);">
+          <div class="card-header">
+            <div class="card-title" style="margin:0;">🏛️ UNIVA Nedir? · Biz Kimiz & Amacımız</div>
+            <span class="badge badge-native">v5.0 PoA · 5M Sabit Arz</span>
           </div>
-          <div class="card card-accent" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;">
-            <div class="card-title" style="margin:0;">Hibrit EVM Köprüsü</div>
-            <span class="badge badge-native">Chain ID 210001</span>
-          </div>
-          <div class="card card-accent" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;">
-            <div class="card-title" style="margin:0;">Çift Katmanlı Depolama</div>
-            <span class="badge badge-live">JSON + SQLite3</span>
+          <div class="grid-3" style="margin-bottom:0;">
+            <div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:4px;">🎯 Biz Kimiz?</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.55;">
+                UNIVA Network; gereksiz enflasyon, yüksek enerji tüketen madencilik ve karmaşık köprü riskleri olmadan sade, hızlı ve şeffaf bir değer transfer ağı kurmak için geliştirilen bağımsız bir Layer 1 projesidir.
+              </div>
+            </div>
+            <div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:4px;">🛡️ Hizmetimiz & Güvenlik</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.55;">
+                5.000.000 sabit arz Genesis #0’da tek seferde üretilmiştir. Kurucu (%15) ve Ekip (%10) payları ilk 6 ay tam kilitli, sonrasında 2 ayda bir 1/6 açılımlı zincir içi Vesting koruması altındadır.
+              </div>
+            </div>
+            <div>
+              <div style="font-weight:800;font-size:0.9rem;margin-bottom:4px;">🌐 Web3 & Topluluk</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.55;">
+                Hem yerel <span class="mono">univa...</span> QR cüzdanını hem de MetaMask/Trust Wallet için <span class="mono">Chain ID: 210001</span> EVM RPC desteğini sunar; Telegram Mini App üzerinden topluluk ödülleri dağıtır.
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- ECOSYSTEM MODULES PREVIEW -->
-        <div class="card" style="margin-top:24px;">
-          <div class="card-header">
-            <div class="card-title">UNIVA Ecosystem Infrastructure</div>
-            <span class="badge badge-native">Core Modules</span>
+        <!-- LIVE TOKENOMICS ECOSYSTEM V2 (LIGHT THEME + REAL ON-CHAIN TRACKING) -->
+        <div class="card" style="margin-top:24px;border:1px solid #E2E8F0;background:#FFFFFF;">
+          <div class="card-header" style="border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:20px;">
+            <div>
+              <div class="card-title" style="margin:0;font-size:1.1rem;color:#0F172A;">📊 UNIVA – Live Tokenomics Ecosystem V2</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">9 Bağımsız Genesis Kasası · Gerçek Blokzincir Verisi · Canlı Takip</div>
+            </div>
+            <span class="badge badge-native" id="tok-live-status">⏳ Bağlanıyor...</span>
           </div>
-          <div class="grid-4" style="margin-bottom:0;">
-            <div style="cursor:pointer;" onclick="navigate('explorer')">
-              <div style="font-weight:700;color:var(--text);font-size:0.95rem;">Blockchain Explorer</div>
-              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Real-time block & transaction indexer</div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;align-items:center;margin-bottom:24px;">
+            <!-- GPU-ANIMATED SVG TOKENOMICS RING -->
+            <div id="tok-ring-wrap" style="display:flex;justify-content:center;align-items:center;position:relative;padding:8px 0;">
+              <svg width="220" height="220" viewBox="0 0 180 180" style="transform:rotate(-90deg);">
+                <circle class="tok-ring-outer" cx="90" cy="90" r="84" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="2" stroke-dasharray="14 8"/>
+                <circle cx="90" cy="90" r="70" fill="none" stroke="#F1F5F9" stroke-width="22"/>
+                <circle id="tok-seg-presale" class="tok-seg" cx="90" cy="90" r="70" fill="none" stroke="#2563EB" stroke-width="22" stroke-dasharray="87.96 439.82" stroke-dashoffset="0"><title>Ön Satış (%20)</title></circle>
+                <circle id="tok-seg-liquidity" class="tok-seg" cx="90" cy="90" r="70" fill="none" stroke="#10B981" stroke-width="22" stroke-dasharray="87.96 439.82" stroke-dashoffset="-87.96"><title>Likidite Havuzu (%20)</title></circle>
+                <circle id="tok-seg-foundation" class="tok-seg" cx="90" cy="90" r="70" fill="none" stroke="#8B5CF6" stroke-width="22" stroke-dasharray="79.17 439.82" stroke-dashoffset="-175.92"><title>Vakıf & Acil Durum (%18)</title></circle>
+                <circle id="tok-seg-founder" class="tok-seg" cx="90" cy="90" r="70" fill="none" stroke="#D4AF37" stroke-width="22" stroke-dasharray="65.97 439.82" stroke-dashoffset="-255.09"><title>Kurucu (%15)</title></circle>
+                <circle id="tok-seg-exchange" class="tok-seg" cx="90" cy="90" r="70" fill="none" stroke="#F59E0B" stroke-width="22" stroke-dasharray="43.98 439.82" stroke-dashoffset="-321.06"><title>Borsa & Listeleme (%10)</title></circle>
+                <circle id="tok-seg-team" class="tok-seg" cx="90" cy="90" r="70" fill="none" stroke="#06B6D4" stroke-width="22" stroke-dasharray="43.98 439.82" stroke-dashoffset="-365.04"><title>Ekip & Takımlar (%10)</title></circle>
+                <circle id="tok-seg-airdrop" class="tok-seg" cx="90" cy="90" r="70" fill="none" stroke="#EC4899" stroke-width="22" stroke-dasharray="13.19 439.82" stroke-dashoffset="-409.02"><title>Airdrop (%3)</title></circle>
+                <circle id="tok-seg-tg_game" class="tok-seg" cx="90" cy="90" r="70" fill="none" stroke="#22C55E" stroke-width="22" stroke-dasharray="8.80 439.82" stroke-dashoffset="-422.21"><title>TG Mini App Oyunu (%2)</title></circle>
+                <circle id="tok-seg-marketing" class="tok-seg" cx="90" cy="90" r="70" fill="none" stroke="#F97316" stroke-width="22" stroke-dasharray="8.80 439.82" stroke-dashoffset="-431.01"><title>Reklam & Pazarlama (%2)</title></circle>
+              </svg>
+              <div style="position:absolute;text-align:center;">
+                <div style="font-size:0.68rem;font-weight:700;color:#64748B;letter-spacing:0.7px;">SABİT ARZ</div>
+                <div class="mono" id="tok-center-supply" style="font-size:1.25rem;font-weight:900;color:#0F172A;margin-top:2px;">5,000,000</div>
+                <div style="font-size:0.7rem;font-weight:800;color:#B45309;">UNIVA</div>
+              </div>
             </div>
-            <div style="cursor:pointer;" onclick="navigate('mining')">
-              <div style="font-weight:700;color:var(--text);font-size:0.95rem;">Mining Center</div>
-              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Web Worker CPU & node PoW engine</div>
+
+            <!-- SUMMARY KPI & REAL-TIME STATUS -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="stat-box" style="padding:14px;">
+                <div class="stat-label">Toplam Tahsis</div>
+                <div class="stat-num" style="font-size:1.25rem;" id="tok-kpi-allocated">5,000,000</div>
+                <div class="stat-sub">Genesis Blok #0</div>
+              </div>
+              <div class="stat-box" style="padding:14px;">
+                <div class="stat-label">Dağıtılan / Çıkan</div>
+                <div class="stat-num" style="font-size:1.25rem;color:var(--blue);" id="tok-kpi-distributed">0.00</div>
+                <div class="stat-sub">Gerçek Onaylı Çıkış</div>
+              </div>
+              <div class="stat-box" style="padding:14px;">
+                <div class="stat-label">Kalan Kasa Bakiyesi</div>
+                <div class="stat-num" style="font-size:1.25rem;color:var(--success);" id="tok-kpi-remaining">5,000,000</div>
+                <div class="stat-sub">9 Kasada Kalan</div>
+              </div>
+              <div class="stat-box" style="padding:14px;">
+                <div class="stat-label">Zaman Kilitli (Vesting)</div>
+                <div class="stat-num" style="font-size:1.25rem;color:#B45309;" id="tok-kpi-locked">1,250,000</div>
+                <div class="stat-sub">Kurucu + Ekip (6ay+2ay)</div>
+              </div>
             </div>
-            <div style="cursor:pointer;" onclick="navigate('dex')">
-              <div style="font-weight:700;color:var(--text);font-size:0.95rem;">Native DEX</div>
-              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">In-protocol AMM liquidity pairs</div>
+          </div>
+
+          <!-- 9 INDEPENDENT LIVE CATEGORY TRACKERS -->
+          <div id="tok-categories-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
+            <div style="color:var(--text-muted);font-size:0.84rem;">Kategori verileri yükleniyor...</div>
+          </div>
+
+          <!-- LIVE TRANSACTION FEED -->
+          <div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <div style="font-weight:800;font-size:0.96rem;color:#0F172A;">📡 Live Transaction Feed (Gerçek Dağıtım Akışı)</div>
+              <button type="button" class="btn btn-metallic btn-sm" onclick="fetchLiveTokenomics()">🔄 Yenile</button>
             </div>
-            <div style="cursor:pointer;" onclick="navigate('multichain')">
-              <div style="font-weight:700;color:var(--text);font-size:0.95rem;">Multichain Reader</div>
-              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">BTC, ETH, SOL, TON state proof validation</div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kategori</th>
+                    <th>Miktar</th>
+                    <th>Tür / Durum</th>
+                    <th>Tarih</th>
+                    <th>Gönderen → Alıcı</th>
+                    <th>TX Hash</th>
+                  </tr>
+                </thead>
+                <tbody id="tok-live-feed-tbody">
+                  <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px;">Gerçek işlemler taranıyor...</td></tr>
+                </tbody>
+              </table>
             </div>
+          </div>
+        </div>
+
+        <!-- ETH PRESALE & TG GAME ENTRY CARD -->
+        <div class="grid-2" style="margin-top:24px;">
+          <div class="card card-accent">
+            <div class="card-header">
+              <div class="card-title">🚀 ETH Ön Satış (1 ETH = 10,000 UNIVA)</div>
+              <span class="badge badge-live">On-Chain Doğrulama</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--text-muted);line-height:1.5;margin-bottom:10px;">
+              Aşağıdaki resmi Ethereum (ETH) adresine en az <strong>0.001 ETH</strong> gönderip işlem hash’ini (0x...) girerek UNIVA’nızı otomatik alabilirsiniz.
+            </p>
+            <div class="addr-bar" style="margin-bottom:10px;">
+              <span id="presale-eth-addr" class="mono" style="font-size:0.75rem;">0xd781177ca73ca1fd86abfd438ec9105b8531718a</span>
+              <button type="button" class="copy-icon-btn" onclick="copyElemText('presale-eth-addr', 'Ön Satış ETH Adresi Kopyalandı')">Kopyala</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <input class="form-input mono" id="presale-tx-hash" placeholder="Ethereum TX Hash (0x...)" style="font-size:0.8rem;">
+              <input class="form-input mono" id="presale-univa-addr" placeholder="Alıcı UNIVA Adresiniz (univa...)" style="font-size:0.8rem;">
+              <button type="button" class="btn btn-primary" onclick="submitPresaleClaim()">⚡ ETH İşlemini Doğrula ve UNIVA Al</button>
+            </div>
+            <div id="presale-claim-msg" style="margin-top:8px;font-size:0.8rem;"></div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="card-header">
+                <div class="card-title">🎮 UNIVA PoA Seal Arena (TG Oyunu)</div>
+                <span class="badge badge-native">100,000 UNIVA Havuzu</span>
+              </div>
+              <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.6;margin-bottom:16px;">
+                Günlük blok mühürleme refleks oyunu, günlük giriş ve topluluk görevleriyle puan toplayın; kazandığınız puanları doğrudan <strong>tg_game (%2)</strong> havuzundan UNIVA cüzdanınıza çekin.
+              </p>
+            </div>
+            <a href="/game.html" class="btn btn-metallic" style="text-align:center;">🚀 Arena Oyununu Aç (/game.html)</a>
           </div>
         </div>
       </div>
@@ -1532,11 +1599,11 @@
           </div>
           <div class="stat-box">
             <div class="stat-top-row">
-              <div class="stat-label">Ağ Hash Oranı</div>
+              <div class="stat-label">Toplam Sabit Arz</div>
               <div class="stat-icon-3d"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
             </div>
-            <div class="stat-num" id="dash-hashrate">0 H/s</div>
-            <div class="stat-sub">Canlı SHA-256 Motoru</div>
+            <div class="stat-num">5,000,000</div>
+            <div class="stat-sub">Genesis #0 · Sıfır Enflasyon</div>
           </div>
           <div class="stat-box">
             <div class="stat-top-row">
@@ -1583,8 +1650,8 @@
               <div class="stat-label">Maksimum Kapasite</div>
               <div class="stat-icon-3d"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
             </div>
-            <div class="stat-num">21,000,001</div>
-            <div class="stat-sub">Matematiksel olarak değiştirilemez</div>
+            <div class="stat-num">5,000,000</div>
+            <div class="stat-sub">Genesis #0 sabit arz · değiştirilemez</div>
           </div>
         </div>
 
@@ -1624,13 +1691,9 @@
                 <span style="color:var(--text-muted);">Son Blok Özeti</span>
                 <span class="mono" id="dash-last-hash" style="color:var(--blue);font-size:0.72rem;">—</span>
               </div>
-              <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:6px;">
-                <span style="color:var(--text-muted);">Blok Ödülü</span>
-                <span class="mono">100.0 (PC) / 0.00001 (Mobil)</span>
-              </div>
               <div style="display:flex;justify-content:space-between;">
-                <span style="color:var(--text-muted);">Sonraki Yarılanma</span>
-                <span class="mono" id="dash-halving">43,200 blok sonra</span>
+                <span style="color:var(--text-muted);">Blok Ödülü</span>
+                <span class="mono">0 UNIVA (PoA — Sıfır Enflasyon)</span>
               </div>
             </div>
           </div>
@@ -1666,10 +1729,10 @@
           </div>
         </div>
 
-        <!-- COLLAPSIBLE MINER LEADERBOARD -->
+        <!-- COLLAPSIBLE ADDRESSES & BALANCES -->
         <div class="card" style="padding:16px 20px;">
           <div class="card-header" style="margin-bottom:0;padding-bottom:0;border-bottom:none;cursor:pointer;" onclick="toggleDashPanel('dash-miners-body', 'dash-miners-chev')">
-            <div class="card-title">⛏️ Madenciler & Kazım Sıralaması</div>
+            <div class="card-title">🏛️ Ağ Adresleri & Bakiyeler</div>
             <div style="display:flex;align-items:center;gap:8px;">
               <button type="button" class="btn btn-metallic btn-sm" onclick="event.stopPropagation();fetchAllAddresses()">🔄 Yenile</button>
               <span id="dash-miners-chev" style="font-size:0.8rem;color:var(--blue);font-weight:800;">▼</span>
@@ -1682,12 +1745,12 @@
                   <tr>
                     <th>Cüzdan Adresi</th>
                     <th>Ağ Tipi</th>
-                    <th>Kazılan Blok</th>
+                    <th>Mühürlenen Blok</th>
                     <th>Onaylı Bakiye</th>
                   </tr>
                 </thead>
                 <tbody id="dash-miners-tbody">
-                  <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:18px;">Madenci istatistikleri yükleniyor...</td></tr>
+                  <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:18px;">Adres bakiyeleri yükleniyor...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1909,49 +1972,12 @@
     <!-- 6. MINING CENTER -->
     <section class="view-section" id="view-mining">
       <div class="content-wrap">
-        <div class="card-header" style="margin-bottom:24px;">
-          <div>
-            <h2 style="font-size:1.6rem;font-weight:800;">UNIVA Mining Center</h2>
-            <p style="font-size:0.85rem;color:var(--text-muted);">Proof-of-Work SHA-256 mining operations powered by Web Worker threads and node mining.</p>
-          </div>
-          <span class="badge badge-live">SHA-256 Engine</span>
-        </div>
-
-        <div class="grid-3">
-          <div class="stat-box">
-            <div class="stat-label">Active Hashrate</div>
-            <div class="stat-num" style="color:var(--blue);"><span id="mining-hashrate-val">0</span> <small style="font-size:0.8rem">H/s</small></div>
-            <div class="stat-sub">Hardware Multi-Thread Worker</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Blocks Found (Session)</div>
-            <div class="stat-num" id="mining-blocks-val">0</div>
-            <div class="stat-sub">Valid blocks appended to chain</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Earned Block Rewards</div>
-            <div class="stat-num" style="color:var(--success);"><span id="mining-reward-val">0.00</span> <small style="font-size:0.8rem">UNIVA</small></div>
-            <div class="stat-sub" id="mining-tier-sub">PC CPU: 100.0 UNIVA · Mobil: 0.00001 UNIVA / Blok</div>
-          </div>
-        </div>
-
-        <div class="card card-accent" style="margin-bottom:24px;">
-          <div class="card-header">
-            <div class="card-title">Mining Controls & Target Dispatch</div>
-            <span class="badge badge-live" id="mining-status-badge">Standby</span>
-          </div>
-          <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:18px;">
-            Target Miner Address: <span class="mono" id="mining-target-addr" style="color:var(--blue);">Active Wallet Vault Address</span>
+        <div class="card card-accent" style="text-align:center;padding:32px 20px;">
+          <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:8px;">UNIVA v5.0 PoA — Madencilik Kaldırıldı</h2>
+          <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:18px;">
+            UNIVA v5.0 sürümünde PoW madencilik ve staking bulunmaz. 5.000.000 UNIVA sabit arzın tamamı Genesis #0 bloğunda üretilmiştir (sıfır enflasyon).
           </p>
-          <div style="display:flex;gap:14px;flex-wrap:wrap;">
-            <button class="btn btn-primary" id="mining-action-btn" onclick="toggleMiningOperation()" style="padding:14px 28px;font-size:0.95rem;">
-              ⛏️ START SHA-256 MINING
-            </button>
-            <button class="btn btn-metallic" onclick="navigate('wallet')">Change Mining Payout Address</button>
-          </div>
-          <div id="mining-log-msg" style="margin-top:14px;font-size:0.82rem;color:var(--text-muted);">
-            Motor hazır. Kazım başlatılıyor...
-          </div>
+          <button class="btn btn-primary" onclick="navigate('wallet')">Cüzdan & QR'a Git</button>
         </div>
       </div>
     </section>
@@ -2702,23 +2728,7 @@ Block Explorer: https://univa-network-l1.vercel.app
     <!-- 12. WALLET VAULT (SCREENSHOT 1 PORTFOLIO HERO + MULTI-CHAIN ACCORDION + LEGACY VAULT) -->
     <section class="view-section" id="view-wallet">
       <div class="content-wrap">
-        <!-- 4-PILL SEGMENTED NAVIGATION -->
-        <div class="univa-seg-bar">
-          <button type="button" class="univa-seg-btn" onclick="navigate('pazar')">
-            <span>📈</span><span>Pazar</span>
-          </button>
-          <button type="button" class="univa-seg-btn" onclick="navigate('cex')">
-            <span>⇄</span><span>Borsa</span>
-          </button>
-          <button type="button" class="univa-seg-btn active-wallet" onclick="navigate('wallet')">
-            <span>👛</span><span>Cüzdan</span>
-          </button>
-          <button type="button" class="univa-seg-btn" onclick="navigate('mining')">
-            <span>⛏️</span><span>Kazım <span class="seg-live-tag">CANLI</span></span>
-          </button>
-        </div>
-
-        <!-- ROYAL BLUE GRADIENT PORTFOLIO CARD (SCREENSHOT 1) -->
+        <!-- ROYAL BLUE GRADIENT PORTFOLIO CARD -->
         <div class="portfolio-hero-card">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <div style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:700;color:rgba(255,255,255,0.9);">
@@ -2756,11 +2766,7 @@ Block Explorer: https://univa-network-l1.vercel.app
           </button>
           <button type="button" class="wallet-action-tile" onclick="scrollToQuickTransfer()">
             <div class="wallet-action-circle" style="background:linear-gradient(135deg,#EF4444,#DC2626);">↑</div>
-            <span>Çek</span>
-          </button>
-          <button type="button" class="wallet-action-tile" onclick="navigate('cex')">
-            <div class="wallet-action-circle" style="background:linear-gradient(135deg,#2563EB,#1D4ED8);">⇄</div>
-            <span>Dönüştür</span>
+            <span>Gönder</span>
           </button>
           <button type="button" class="wallet-action-tile" onclick="scrollToWalletHistory()">
             <div class="wallet-action-circle" style="background:linear-gradient(135deg,#0EA5E9,#0284C7);">🕒</div>
@@ -2773,14 +2779,14 @@ Block Explorer: https://univa-network-l1.vercel.app
           <div class="multichain-accordion-header" onclick="toggleMultichainDrawer()">
             <div>
               <div style="font-size:0.88rem;font-weight:800;color:#F8FAFC;display:flex;align-items:center;gap:6px;">
-                <span>🌐</span> <span>Desteklenen Ağ Adreslerim</span>
+                <span>🌐</span> <span>UNIVA & Ethereum (EVM) Adreslerim</span>
               </div>
               <div style="font-size:0.72rem;color:#94A3B8;margin-top:2px;">
-                UNIVA · TRX (TRC-20) · BNB · ETH · BTC · SOL — Tıkla, aç ve kopyala
+                UNIVA Native (univa...) ve Ethereum / EVM Ayna Adresi (0x...) — Tıkla, aç ve kopyala
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-size:0.72rem;font-weight:800;color:#60A5FA;" id="w-mc-toggle-label">Ağları Gör</span>
+              <span style="font-size:0.72rem;font-weight:800;color:#60A5FA;" id="w-mc-toggle-label">Adresleri Gör</span>
               <div class="multichain-chevron" id="w-mc-chevron">▼</div>
             </div>
           </div>
@@ -2804,42 +2810,10 @@ Block Explorer: https://univa-network-l1.vercel.app
             </div>
             <div class="chain-addr-row">
               <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                <span class="crypto-logo-slot" data-symbol="TRX" data-size="28"></span>
-                <div style="min-width:0;flex:1;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-                    <span class="chain-pill-badge" style="color:#FCA5A5;">TRON (TRC-20)</span>
-                    <span class="mono" id="mc-bal-trx" style="font-size:0.72rem;font-weight:800;color:#FCA5A5;">0.00 TRX · 0.00 USDT</span>
-                  </div>
-                  <div class="mono" id="mc-addr-trx" style="font-size:0.74rem;color:#E2E8F0;margin-top:4px;word-break:break-all;">—</div>
-                </div>
-              </div>
-              <div style="display:flex;gap:5px;flex-shrink:0;">
-                <button type="button" class="dark-copy-btn" onclick="openQrModal('TRX', 'mc-addr-trx')" title="QR Kod Göster">📱 QR</button>
-                <button type="button" class="dark-copy-btn" onclick="copyElemText('mc-addr-trx', 'TRON Adresi Kopyalandı')">📋</button>
-              </div>
-            </div>
-            <div class="chain-addr-row">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                <span class="crypto-logo-slot" data-symbol="BNB" data-size="28"></span>
-                <div style="min-width:0;flex:1;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-                    <span class="chain-pill-badge" style="color:#FDE047;">BNB Smart Chain</span>
-                    <span class="mono" id="mc-bal-bnb" style="font-size:0.72rem;font-weight:800;color:#FDE047;">0.0000 BNB</span>
-                  </div>
-                  <div class="mono" id="mc-addr-bnb" style="font-size:0.74rem;color:#E2E8F0;margin-top:4px;word-break:break-all;">—</div>
-                </div>
-              </div>
-              <div style="display:flex;gap:5px;flex-shrink:0;">
-                <button type="button" class="dark-copy-btn" onclick="openQrModal('BNB', 'mc-addr-bnb')" title="QR Kod Göster">📱 QR</button>
-                <button type="button" class="dark-copy-btn" onclick="copyElemText('mc-addr-bnb', 'BNB Adresi Kopyalandı')">📋</button>
-              </div>
-            </div>
-            <div class="chain-addr-row">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
                 <span class="crypto-logo-slot" data-symbol="ETH" data-size="28"></span>
                 <div style="min-width:0;flex:1;">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-                    <span class="chain-pill-badge" style="color:#93C5FD;">Ethereum (ERC-20)</span>
+                    <span class="chain-pill-badge" style="color:#93C5FD;">Ethereum / EVM Ayna (0x)</span>
                     <span class="mono" id="mc-bal-eth" style="font-size:0.72rem;font-weight:800;color:#93C5FD;">0.0000 ETH</span>
                   </div>
                   <div class="mono" id="mc-addr-eth" style="font-size:0.74rem;color:#E2E8F0;margin-top:4px;word-break:break-all;">—</div>
@@ -2847,61 +2821,13 @@ Block Explorer: https://univa-network-l1.vercel.app
               </div>
               <div style="display:flex;gap:5px;flex-shrink:0;">
                 <button type="button" class="dark-copy-btn" onclick="openQrModal('ETH', 'mc-addr-eth')" title="QR Kod Göster">📱 QR</button>
-                <button type="button" class="dark-copy-btn" onclick="copyElemText('mc-addr-eth', 'ETH Adresi Kopyalandı')">📋</button>
-              </div>
-            </div>
-            <div class="chain-addr-row">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                <span class="crypto-logo-slot" data-symbol="BTC" data-size="28"></span>
-                <div style="min-width:0;flex:1;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-                    <span class="chain-pill-badge" style="color:#FDBA74;">Bitcoin (SegWit bc1q)</span>
-                    <span class="mono" id="mc-bal-btc" style="font-size:0.72rem;font-weight:800;color:#FDBA74;">0.000000 BTC</span>
-                  </div>
-                  <div class="mono" id="mc-addr-btc" style="font-size:0.74rem;color:#E2E8F0;margin-top:4px;word-break:break-all;">—</div>
-                  <div class="mono" id="mc-addr-btc-legacy" style="font-size:0.65rem;color:#64748B;margin-top:2px;word-break:break-all;">Legacy: —</div>
-                </div>
-              </div>
-              <div style="display:flex;gap:5px;flex-shrink:0;">
-                <button type="button" class="dark-copy-btn" onclick="openQrModal('BTC', 'mc-addr-btc')" title="QR Kod Göster">📱 QR</button>
-                <button type="button" class="dark-copy-btn" onclick="copyElemText('mc-addr-btc', 'Bitcoin SegWit Adresi Kopyalandı')">📋</button>
-              </div>
-            </div>
-            <div class="chain-addr-row">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                <span class="crypto-logo-slot" data-symbol="SOL" data-size="28"></span>
-                <div style="min-width:0;flex:1;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-                    <span class="chain-pill-badge" style="color:#D8B4FE;">Solana (SOL / SPL)</span>
-                    <span class="mono" id="mc-bal-sol" style="font-size:0.72rem;font-weight:800;color:#D8B4FE;">0.0000 SOL</span>
-                  </div>
-                  <div class="mono" id="mc-addr-sol" style="font-size:0.74rem;color:#E2E8F0;margin-top:4px;word-break:break-all;">—</div>
-                </div>
-              </div>
-              <div style="display:flex;gap:5px;flex-shrink:0;">
-                <button type="button" class="dark-copy-btn" onclick="openQrModal('SOL', 'mc-addr-sol')" title="QR Kod Göster">📱 QR</button>
-                <button type="button" class="dark-copy-btn" onclick="copyElemText('mc-addr-sol', 'Solana Adresi Kopyalandı')">📋</button>
+                <button type="button" class="dark-copy-btn" onclick="copyElemText('mc-addr-eth', 'ETH / EVM Adresi Kopyalandı')">📋</button>
               </div>
             </div>
 
-            <!-- REFRESH REAL BALANCES + EXTERNAL WEB3 CONNECT -->
+            <!-- EXTERNAL WEB3 CONNECT -->
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="fetchAllMultichainBalances(true)" style="flex:1;min-width:160px;">🔄 Canlı Çoklu Ağ Bakiyelerini Güncelle</button>
               <button type="button" class="btn btn-metallic btn-sm" onclick="connectExternalWeb3Wallet()" style="flex:1;min-width:180px;">🦊 MetaMask / Web3 Cüzdana Ekle</button>
-            </div>
-
-            <!-- CLEAN TRON / USDT WITHDRAWAL INSIDE WALLET -->
-            <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(148,163,184,0.18);">
-              <div style="font-size:0.76rem;font-weight:800;color:#F8FAFC;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
-                <span class="crypto-logo-slot" data-symbol="USDT" data-size="16"></span>
-                <span>Dış Cüzdana Gerçek USDT Çek (TRON TRC-20)</span>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input class="form-input mono" id="trc20-withdraw-addr" placeholder="Alıcı TRON Adresi (T...)" style="flex:2;min-width:170px;background:#090F1D;border-color:rgba(148,163,184,0.28);color:#FFFFFF;font-size:0.78rem;padding:8px 10px;">
-                <input class="form-input mono" type="number" id="trc20-withdraw-amt" placeholder="USDT" min="1" style="flex:1;min-width:80px;background:#090F1D;border-color:rgba(148,163,184,0.28);color:#FFFFFF;font-size:0.78rem;padding:8px 10px;">
-                <button type="button" class="btn btn-primary btn-sm" onclick="executeTrc20Withdrawal()">Çek</button>
-              </div>
-              <div id="trc20-withdraw-feedback" style="margin-top:6px;font-size:0.76rem;"></div>
             </div>
           </div>
         </div>
@@ -3075,49 +3001,42 @@ Block Explorer: https://univa-network-l1.vercel.app
           <div class="brand-title">UNIVA</div>
         </div>
         <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;">
-          Independent Sovereign Layer-1 Blockchain Ecosystem. Built on Nakamoto SHA-256 Proof-of-Work, BIP-113 MTP consensus, and EVM multi-chain interoperability.
+          UNIVA v5.0 — 5.000.000 Sabit Genesis Arzlı, PoA İmzalı ve EVM JSON-RPC (Chain ID: 210001) Uyumlu Bağımsız Katman-1 Blokzincir Ağı.
         </p>
       </div>
 
       <div class="footer-col">
-        <h5>Ecosystem</h5>
+        <h5>Ekosistem</h5>
         <ul class="footer-links">
-          <li><a onclick="navigate('dashboard')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span><span>Operations Dashboard</span></a></li>
-          <li><a onclick="navigate('explorer')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Block Explorer</span></a></li>
-          <li><a onclick="navigate('network')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.5 7.5 6.5 16.5M13.5 7.5l4 9M8 19h8"/></svg></span><span>Network Center</span></a></li>
-          <li><a onclick="navigate('mining')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>Mining Operations</span></a></li>
-          <li><a onclick="navigate('dex')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span><span>Native DEX (AMM)</span></a></li>
+          <li><a onclick="navigate('dashboard')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span><span>Kontrol Paneli</span></a></li>
+          <li><a onclick="navigate('explorer')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span>Blok Gezgini</span></a></li>
+          <li><a onclick="navigate('network')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.5 7.5 6.5 16.5M13.5 7.5l4 9M8 19h8"/></svg></span><span>Ağ Merkezi & RPC</span></a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h5>Technology</h5>
+        <h5>Teknoloji</h5>
         <ul class="footer-links">
-          <li><a onclick="navigate('core')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span><span>UNIVA Core Node</span></a></li>
-          <li><a onclick="navigate('multichain')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg></span><span>Multichain Hub</span></a></li>
-          <li><a onclick="navigate('offline')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h4v4h-4z"/></svg></span><span>Offline Pay Protocol</span></a></li>
-          <li><a onclick="navigate('dev')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span>Developer API / RPC</span></a></li>
+          <li><a onclick="navigate('dev')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span>Geliştirici API / RPC</span></a></li>
+          <li><a onclick="navigate('wallet')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>Cüzdan & QR Transfer</span></a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h5>Community & Code</h5>
+        <h5>Topluluk</h5>
         <ul class="footer-links">
-          <li><a href="https://github.com/NIONTOKEN/univa-network" target="_blank"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></span><span>GitHub Repository</span></a></li>
-          <li><a href="https://t.me/UnivaNetworkBot" target="_blank"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span><span>Telegram Mini App Bot</span></a></li>
-          <li><a onclick="navigate('dev')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span><span>JSON-RPC Specs</span></a></li>
-          <li><a onclick="navigate('wallet')"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>Secure Wallet Vault</span></a></li>
+          <li><a href="https://t.me/UnivaNetworkBot" target="_blank"><span class="footer-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span><span>Telegram Mini App</span></a></li>
         </ul>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <div>© 2026 UNIVA Network. Sovereign Layer-1 Infrastructure. Genesis Block #0 Verified.</div>
+      <div>© 2026 UNIVA Network v5.0 · 5.000.000 Sabit Arz · PoA Konsensüs</div>
       <div class="mono" style="color:var(--text-muted);">UNIVA Chain ID: 210001 (0x33451)</div>
     </div>
   </footer>
 
-  <!-- MOBILE FLOATING BOTTOM DOCK (SCREENSHOTS 1-4) -->
+  <!-- MOBILE FLOATING BOTTOM DOCK -->
   <nav class="mobile-bottom-dock" id="mobile-bottom-dock" aria-label="Mobil Alt Menü">
     <button type="button" class="dock-item" id="dock-btn-wallet" onclick="navigate('wallet')">
       <span style="font-size:1.15rem;">👛</span>
@@ -3126,9 +3045,9 @@ Block Explorer: https://univa-network-l1.vercel.app
     <button type="button" class="dock-home-btn" id="dock-btn-home" onclick="navigate('landing')" title="Ana Sayfa">
       <span>🏠</span>
     </button>
-    <button type="button" class="dock-item" id="dock-btn-pool" onclick="navigate('cex')">
-      <span style="font-size:1.15rem;">🌊</span>
-      <span>BORSA / HAVUZ</span>
+    <button type="button" class="dock-item" id="dock-btn-pool" onclick="navigate('explorer')">
+      <span style="font-size:1.15rem;">🔍</span>
+      <span>KAŞİF</span>
     </button>
   </nav>
 
@@ -3165,7 +3084,7 @@ Block Explorer: https://univa-network-l1.vercel.app
 
       <div class="card-header" style="margin-bottom:10px;">
         <div class="card-title" id="vault-modal-title">UNIVA GÜVENLİ CÜZDAN GİRİŞİ</div>
-        <button class="btn btn-metallic btn-sm" onclick="closeVaultModalIfUnlocked()" id="vault-close-btn" style="display:none;">✕</button>
+        <button class="btn btn-metallic btn-sm" onclick="document.getElementById('vault-modal').classList.remove('active')" id="vault-close-btn" title="Kapat ve Gezgine Göz At">✕</button>
       </div>
       <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:14px;line-height:1.5;" id="vault-modal-desc">
         Kullanıcı adınızı ve güvenlik PIN'inizi girerek cüzdan kilidini açın.
@@ -3213,14 +3132,23 @@ Block Explorer: https://univa-network-l1.vercel.app
         Bu 12 kelime cüzdanınızın <strong>kalıcı kurtarma anahtarıdır</strong>. Telefonunuz sıfırlansa, tarayıcı geçmişi silinse veya başka bir cihaza geçseniz bile bu 12 kelime ile bakiyenize ve adresinize her zaman ulaşabilirsiniz. Kimseyle paylaşmayın!
       </p>
       <div id="seed-backup-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px;"></div>
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
         <button class="btn btn-metallic btn-sm" onclick="copyNewSeedPhrase()" style="flex:1;">📋 12 Kelimeyi Kopyala</button>
       </div>
-      <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.82rem;color:var(--text-primary);cursor:pointer;margin-bottom:16px;">
-        <input type="checkbox" id="seed-backup-confirm-chk" onchange="document.getElementById('seed-backup-done-btn').disabled = !this.checked" style="margin-top:3px;">
+      <div style="background:rgba(15,23,42,0.04);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+        <div style="font-size:0.78rem;font-weight:700;margin-bottom:8px;">✅ Yedek Doğrulaması (Aşağıdaki 4 kelimeyi girin):</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input class="form-input mono" id="seed-verify-w1" placeholder="1. kelime" oninput="validateSeedBackupInputs()" style="font-size:0.82rem;padding:8px 10px;">
+          <input class="form-input mono" id="seed-verify-w2" placeholder="4. kelime" oninput="validateSeedBackupInputs()" style="font-size:0.82rem;padding:8px 10px;">
+          <input class="form-input mono" id="seed-verify-w3" placeholder="7. kelime" oninput="validateSeedBackupInputs()" style="font-size:0.82rem;padding:8px 10px;">
+          <input class="form-input mono" id="seed-verify-w4" placeholder="10. kelime" oninput="validateSeedBackupInputs()" style="font-size:0.82rem;padding:8px 10px;">
+        </div>
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.82rem;color:var(--text-primary);cursor:pointer;margin-bottom:14px;">
+        <input type="checkbox" id="seed-backup-confirm-chk" onchange="validateSeedBackupInputs()" style="margin-top:3px;">
         <span>12 kelimemi güvenli bir yere kaydettim. Bu kelimeler olmadan cüzdanımı kurtaramayacağımı biliyorum.</span>
       </label>
-      <button class="btn btn-primary" id="seed-backup-done-btn" onclick="closeSeedBackupModal()" disabled style="width:100%;">Cüzdana Devam Et</button>
+      <button class="btn btn-primary" id="seed-backup-done-btn" onclick="closeSeedBackupModal()" disabled style="width:100%;">✅ Doğrula ve Cüzdana Gir</button>
     </div>
   </div>
 
@@ -3394,19 +3322,22 @@ Block Explorer: https://univa-network-l1.vercel.app
         if (txCountEl) txCountEl.textContent = totalTxs;
         document.getElementById('dash-peer-count').textContent = 'Aktif Cihaz / Düğüm: ' + activeNodes;
         document.getElementById('dash-mempool').textContent = stats.pending_tx || 0;
-        document.getElementById('dash-halving').textContent = (stats.next_halving_in || 43200).toLocaleString() + ' blok sonra';
+        const hEl = document.getElementById('dash-halving');
+        if (hEl) hEl.textContent = 'Yok (5M Sabit Genesis)';
 
         const connectedNodes = Array.isArray(stats.connected_nodes) && stats.connected_nodes.length
           ? stats.connected_nodes
           : [{ id: 'master-seed-01', ip: '127.0.0.1:5050', flag: '🇹🇷', country: '🇹🇷 Türkiye (TR)', device: 'Master Genesis Seed (Ana Bilgisayar Düğümü)', status: 'PRIMARY ONLINE' }];
         renderConnectedNodesTopology(connectedNodes);
 
-        // Mystery count
-        document.getElementById('myst-height').textContent = stats.height;
-        document.getElementById('myst-remain').textContent = (100000 - (stats.height % 100000)).toLocaleString();
+        const mhEl = document.getElementById('myst-height');
+        if (mhEl) mhEl.textContent = stats.height;
+        const mrEl = document.getElementById('myst-remain');
+        if (mrEl) mrEl.textContent = '0';
 
         fetchBlocksFeed();
         fetchWalletBalance();
+        fetchLiveTokenomics();
         fetchLiveHistory();
       } else {
         nodeConnected = false;
@@ -3862,9 +3793,34 @@ Block Explorer: https://univa-network-l1.vercel.app
     }
 
     let pendingSeedPhraseBackup = '';
+    let pendingSeedVerifyIdx = [0, 3, 6, 9];
+    function validateSeedBackupInputs() {
+      const words = (pendingSeedPhraseBackup || '').trim().split(/\s+/);
+      const chk = Boolean(document.getElementById('seed-backup-confirm-chk')?.checked);
+      const allMatch = pendingSeedVerifyIdx.every((wordIdx, pos) => {
+        const val = (document.getElementById(`seed-verify-w${pos + 1}`)?.value || '').trim().toLowerCase();
+        return val.length > 0 && val === (words[wordIdx] || '').toLowerCase();
+      });
+      const btn = document.getElementById('seed-backup-done-btn');
+      if (btn) btn.disabled = !(chk && words.length === 12 && allMatch);
+    }
+
     function openSeedBackupModal(phrase) {
       pendingSeedPhraseBackup = phrase;
       renderSeedGrid('seed-backup-grid', phrase);
+      const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      pendingSeedVerifyIdx = pool.slice(0, 4).sort((a, b) => a - b);
+      pendingSeedVerifyIdx.forEach((wordIdx, pos) => {
+        const inp = document.getElementById(`seed-verify-w${pos + 1}`);
+        if (inp) {
+          inp.value = '';
+          inp.placeholder = `${wordIdx + 1}. kelime`;
+        }
+      });
       const chk = document.getElementById('seed-backup-confirm-chk');
       const btn = document.getElementById('seed-backup-done-btn');
       if (chk) chk.checked = false;
@@ -3877,6 +3833,137 @@ Block Explorer: https://univa-network-l1.vercel.app
       navigator.clipboard.writeText(pendingSeedPhraseBackup).then(() => {
         showToast('12 kelimelik kurtarma anahtarı kopyalandı!');
       });
+    }
+
+    const TOK_COLORS = {
+      presale: '#2563EB', liquidity: '#10B981', foundation: '#8B5CF6',
+      founder: '#D4AF37', exchange: '#F59E0B', team: '#06B6D4',
+      airdrop: '#EC4899', tg_game: '#22C55E', marketing: '#F97316'
+    };
+    let _lastTokFeedCount = -1;
+
+    async function fetchLiveTokenomics() {
+      const badge = document.getElementById('tok-live-status');
+      const grid = document.getElementById('tok-categories-grid');
+      const tbody = document.getElementById('tok-live-feed-tbody');
+      const data = await apiCall('/api/v1/tokenomics/live');
+      if (!data || !data.node_online) {
+        if (badge) {
+          badge.textContent = '🔴 OFFLINE / BAĞLANTI YOK';
+          badge.className = 'badge badge-unavail';
+        }
+        return;
+      }
+      if (badge) {
+        badge.textContent = `🟢 CANLI ZİNCİR · Blok #${data.block_height}`;
+        badge.className = 'badge badge-live';
+      }
+      const cats = Array.isArray(data.categories) ? data.categories : [];
+      const feed = Array.isArray(data.feed) ? data.feed : [];
+
+      if (_lastTokFeedCount >= 0 && feed.length > _lastTokFeedCount) {
+        const ringWrap = document.getElementById('tok-ring-wrap');
+        if (ringWrap) {
+          ringWrap.classList.remove('tok-flash');
+          void ringWrap.offsetWidth;
+          ringWrap.classList.add('tok-flash');
+        }
+      }
+      _lastTokFeedCount = feed.length;
+
+      const sumAlloc = cats.reduce((a, c) => a + Number(c.allocated || 0), 0);
+      const sumDist = cats.reduce((a, c) => a + Number(c.distributed || 0), 0);
+      const sumRem = cats.reduce((a, c) => a + Number(c.remaining || 0), 0);
+      const sumLock = cats.reduce((a, c) => a + Number(c.locked || 0), 0);
+      const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setTxt('tok-center-supply', Number(data.total_supply || 5000000).toLocaleString());
+      setTxt('tok-kpi-allocated', sumAlloc.toLocaleString());
+      setTxt('tok-kpi-distributed', sumDist.toLocaleString(undefined, { maximumFractionDigits: 4 }));
+      setTxt('tok-kpi-remaining', sumRem.toLocaleString(undefined, { maximumFractionDigits: 4 }));
+      setTxt('tok-kpi-locked', sumLock.toLocaleString(undefined, { maximumFractionDigits: 4 }));
+
+      if (grid) {
+        grid.innerHTML = cats.map(c => {
+          const color = TOK_COLORS[c.id] || '#2563EB';
+          const pctUsed = c.allocated > 0 ? Math.min(100, (c.distributed / c.allocated) * 100) : 0;
+          const txs = Array.isArray(c.txs) ? c.txs : [];
+          const txRows = txs.length
+            ? txs.map(t => `<div style="padding:6px 0;border-top:1px solid #F1F5F9;font-size:0.72rem;">
+                <div style="display:flex;justify-content:space-between;">
+                  <strong class="mono">${t.amount} UNIVA</strong>
+                  <span style="color:${t.status === 'CONFIRMED' ? '#16A34A' : '#D97706'};font-weight:700;">${t.status}</span>
+                </div>
+                <div class="mono" style="color:#64748B;word-break:break-all;">${t.from.slice(0,12)}… → ${t.to.slice(0,12)}…</div>
+                <div style="display:flex;justify-content:space-between;color:#94A3B8;margin-top:2px;">
+                  <span>${new Date(t.timestamp * 1000).toLocaleString()}</span>
+                  <a href="#" onclick="event.preventDefault();document.getElementById('home-explorer-query').value='${t.tx_id}';executeHomeExplorerSearch();" style="color:var(--blue);">Kaşif →</a>
+                </div>
+              </div>`).join('')
+            : '<div style="font-size:0.74rem;color:#94A3B8;padding-top:6px;">Henüz gerçekleşen çıkış işlemi yok.</div>';
+
+          return `<div class="tok-cat-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="display:flex;align-items:center;gap:7px;font-weight:800;font-size:0.86rem;color:#0F172A;">
+                <span style="width:10px;height:10px;border-radius:3px;background:${color};display:inline-block;"></span>${c.label}
+              </span>
+              ${c.vested ? '<span class="badge badge-dev" style="font-size:0.64rem;">🔒 Kilitli</span>' : ''}
+            </div>
+            <div class="mono" style="font-size:0.7rem;color:#64748B;word-break:break-all;margin-bottom:8px;">${c.address}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:0.74rem;margin-bottom:8px;">
+              <div><span style="color:#64748B;">Tahsis</span><br><strong class="mono">${Number(c.allocated).toLocaleString()}</strong></div>
+              <div><span style="color:#64748B;">Dağıtılan</span><br><strong class="mono" style="color:var(--blue);">${Number(c.distributed).toLocaleString()}</strong></div>
+              <div><span style="color:#64748B;">Kalan</span><br><strong class="mono" style="color:var(--success);">${Number(c.remaining).toLocaleString()}</strong></div>
+            </div>
+            ${c.locked > 0 ? `<div style="font-size:0.72rem;color:#B45309;margin-bottom:6px;">🔒 Kilitli Vesting: <strong class="mono">${Number(c.locked).toLocaleString()} UNIVA</strong></div>` : ''}
+            <div style="height:5px;background:#F1F5F9;border-radius:99px;overflow:hidden;margin-bottom:8px;">
+              <div style="height:100%;width:${pctUsed.toFixed(2)}%;background:${color};"></div>
+            </div>
+            <details>
+              <summary style="cursor:pointer;font-size:0.74rem;font-weight:700;color:var(--blue);">İşlemleri Gör (${txs.length})</summary>
+              <div style="margin-top:6px;max-height:150px;overflow-y:auto;">${txRows}</div>
+            </details>
+          </div>`;
+        }).join('');
+      }
+
+      if (tbody) {
+        tbody.innerHTML = feed.length
+          ? feed.map(t => `<tr>
+              <td><strong>${t.category_label}</strong></td>
+              <td class="mono" style="font-weight:800;">${Number(t.amount).toLocaleString()} UNIVA</td>
+              <td><span class="badge ${t.status === 'CONFIRMED' ? 'badge-live' : 'badge-dev'}">${t.type} · ${t.status}</span></td>
+              <td style="font-size:0.76rem;">${new Date(t.timestamp * 1000).toLocaleString()}</td>
+              <td class="mono" style="font-size:0.74rem;">${t.from.slice(0,11)}… → ${t.to.slice(0,11)}…</td>
+              <td class="mono" style="font-size:0.74rem;"><a href="#" onclick="event.preventDefault();document.getElementById('home-explorer-query').value='${t.tx_id}';executeHomeExplorerSearch();" style="color:var(--blue);">${(t.tx_id || '').slice(0,14)}…</a></td>
+            </tr>`).join('')
+          : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px;">Henüz kategori dağıtım işlemi gerçekleşmedi.</td></tr>';
+      }
+    }
+
+    async function submitPresaleClaim() {
+      const txHash = (document.getElementById('presale-tx-hash')?.value || '').trim();
+      let univaAddr = (document.getElementById('presale-univa-addr')?.value || '').trim();
+      if (!univaAddr && walletAddr) {
+        univaAddr = walletAddr;
+        document.getElementById('presale-univa-addr').value = univaAddr;
+      }
+      const msgEl = document.getElementById('presale-claim-msg');
+      if (!txHash || !univaAddr) {
+        if (msgEl) msgEl.innerHTML = '<span style="color:var(--error);">Lütfen ETH TX hash ve UNIVA adresinizi girin.</span>';
+        return;
+      }
+      if (msgEl) msgEl.textContent = 'Ethereum Mainnet üzerinde doğrulanıyor...';
+      const res = await apiCall('/api/v1/presale/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eth_tx_hash: txHash, univa_address: univaAddr })
+      });
+      if (res && res.status === 'ok' && res.claim) {
+        if (msgEl) msgEl.innerHTML = `<span style="color:var(--success);">✅ Onaylandı! ${res.claim.univa_amount} UNIVA (${res.claim.status})</span>`;
+        fetchWalletBalance();
+      } else {
+        if (msgEl) msgEl.innerHTML = `<span style="color:var(--error);">⚠️ ${(res && res.detail) || 'Doğrulanamadı.'}</span>`;
+      }
     }
 
     function closeSeedBackupModal() {
@@ -4295,6 +4382,42 @@ Block Explorer: https://univa-network-l1.vercel.app
       w.style.display = w.style.display === 'none' ? 'block' : 'none';
     }
 
+    async function importEncryptedVaultFile(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const encJson = JSON.parse(text);
+        let pin = (document.getElementById('vault-pin-input')?.value || '').trim();
+        if (!pin) {
+          pin = (prompt('Bu şifreli kasa dosyasının (setup_genesis.py) parolasını girin:') || '').trim();
+        }
+        if (!pin || pin.length < 4) {
+          alert('Parola en az 4 karakter olmalıdır.');
+          return;
+        }
+        const dec = await decryptServerWalletPayload(encJson, pin);
+        if (!dec || !dec.private_key) {
+          alert('Kasa dosyası çözülemedi.');
+          return;
+        }
+        const kp = await generateKeypair(dec.private_key);
+        const label = file.name.replace(/\.enc\.json$/i, '').replace(/\.json$/i, '') || 'genesis';
+        kp.username = label;
+        const localPin = pin.length >= 4 ? pin : '1234';
+        const vault = await encryptSecret(JSON.stringify(kp), localPin);
+        saveVaultUserEntry(label, vault);
+        activateWallet(kp);
+        document.getElementById('vault-modal').classList.remove('active');
+        if (document.getElementById('vault-pin-input')) document.getElementById('vault-pin-input').value = '';
+        showToast(`🔓 Genesis kasası açıldı: ${kp.address}`);
+      } catch (e) {
+        alert('Kasa açılamadı! Parolanızın doğru olduğundan ve geçerli bir .enc.json dosyası seçtiğinizden emin olun.');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
     async function submitVaultPin() {
       const usernameEl = document.getElementById('vault-username-input');
       const username = usernameEl ? usernameEl.value.trim() : '';
@@ -4345,7 +4468,7 @@ Block Explorer: https://univa-network-l1.vercel.app
           showToast('Master Admin (Kaya) başarıyla açıldı.');
           return;
         } else if (nodeConnected) {
-          alert('Master PIN hatalı veya güvenlik kilidi aktif! Lütfen doğru PIN girin.');
+          alert((authRes && authRes.detail) ? authRes.detail : 'Master PIN hatalı veya güvenlik kilidi aktif! Lütfen doğru PIN girin.');
           return;
         }
       }
@@ -4436,9 +4559,12 @@ Block Explorer: https://univa-network-l1.vercel.app
         userPill.style.display = 'flex';
       }
 
-      document.getElementById('w-l1-full').textContent = walletAddr;
-      document.getElementById('w-evm-full').textContent = walletEvm;
-      document.getElementById('mining-target-addr').textContent = walletAddr;
+      const elL1 = document.getElementById('w-l1-full');
+      if (elL1) elL1.textContent = walletAddr;
+      const elEvm = document.getElementById('w-evm-full');
+      if (elEvm) elEvm.textContent = walletEvm;
+      const elMiner = document.getElementById('mining-target-addr');
+      if (elMiner) elMiner.textContent = walletAddr;
       const adminGuide = document.getElementById('mc-admin-usdt-guide');
       if (adminGuide) {
         const isAdminWallet = (uname.toLowerCase() === 'kaya' || walletAddr === 'univaf63aua23vxdvcmvkunx66yzh2');
@@ -4614,7 +4740,6 @@ Block Explorer: https://univa-network-l1.vercel.app
         const { sha256Hex, signature } = await signSecp256k1Offline(walletPrivKey, canon);
         tx.tx_id = sha256Hex;
         tx.signature = signature;
-        localStorage.setItem(nonceKey, String(nonce + 1));
 
         const res = await apiCall('/tx', {
           method: 'POST',
@@ -4623,6 +4748,7 @@ Block Explorer: https://univa-network-l1.vercel.app
         });
 
         if (res && res.status === 'ok') {
+          localStorage.setItem(nonceKey, String(nonce + 1));
           fb.innerHTML = `<span style="color:var(--success);font-weight:700;">✓ Transfer başarıyla imzalandı ve ağa işlendi! TX ID: ${res.tx_id.substring(0, 22)}...</span>`;
           document.getElementById('w-send-amt').value = '';
           showToast('✓ Transfer gönderildi: ' + amt + ' UNIVA');
@@ -4641,22 +4767,26 @@ Block Explorer: https://univa-network-l1.vercel.app
     // ─── MINING OPERATIONS (NODE & WEB WORKER) ───
     async function ensureMinerAddress() {
       if (walletAddr && walletAddr.startsWith('univa')) return walletAddr;
+      const setTarget = (addr) => {
+        const el = document.getElementById('mining-target-addr');
+        if (el) el.textContent = addr;
+      };
       const cached = localStorage.getItem('univa_public_addr');
       if (cached && cached.startsWith('univa')) {
         walletAddr = cached;
-        document.getElementById('mining-target-addr').textContent = walletAddr;
+        setTarget(walletAddr);
         return walletAddr;
       }
       const nodeWallet = await apiCall('/wallet');
       if (nodeWallet && nodeWallet.address) {
         walletAddr = nodeWallet.address;
-        document.getElementById('mining-target-addr').textContent = walletAddr;
+        setTarget(walletAddr);
         return walletAddr;
       }
       const tempKp = await generateKeypair();
       walletAddr = tempKp.address;
       localStorage.setItem('univa_public_addr', walletAddr);
-      document.getElementById('mining-target-addr').textContent = walletAddr;
+      setTarget(walletAddr);
       return walletAddr;
     }
 

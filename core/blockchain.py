@@ -1,14 +1,12 @@
 """
 UNIVA Network - Core Blockchain Engine
-SHA-256 Proof of Work - Layer 1
-Genesis: 2026 - "UNIVA Network - Evrensel Ozgurluk Agi"
+Proof of Authority (ECDSA-Signed Blocks + BIP-113 MTP) - Layer 1
 
-Ekonomi & Parametreler:
-  - Ilk Blok Odulu : 100.0 UNIVA
-  - Yarlanma       : Her ay (~43,200 blok = 30 gun * 24 saat * 60 dk)
+Ekonomi & Parametreler (v5.0):
+  - Maksimum Arz   : 5,000,000.0 UNIVA (Genesis #0'da tek seferde uretilir)
+  - Blok Odulu     : 0.0 UNIVA (madencilik ve staking yok, sifir enflasyon)
   - Hedef Sure     : 60 saniye / blok
-  - Maksimum Arz   : 21,000,001.0 UNIVA
-  - Adres Formati  : univa......univa (Tam 16 karakter - 887.5M Kapasite)
+  - Adres Formati  : univa + 25 Base31 (Tam 30 karakter)
   - Kalici Guvenlik: Asla veri silmez, otomatik yedekleme (.bak) yapar.
 """
 
@@ -22,20 +20,20 @@ from typing import List, Optional
 
 NETWORK_NAME       = "UNIVA Network"
 TICKER             = "UNIVA"
-ADDRESS_FORMAT     = "univa..........univa"
-TOTAL_ADDR_LENGTH  = 20
+ADDRESS_FORMAT     = "univa + 25 Base31 (30 chars)"
+TOTAL_ADDR_LENGTH  = 30
 
-MAX_SUPPLY         = 21_000_001.0
-INITIAL_REWARD     = 100.0
+MAX_SUPPLY         = 5_000_000.0
+INITIAL_REWARD     = 0.0
 TARGET_BLOCK_TIME  = 60
-HALVING_INTERVAL   = 43_200
+HALVING_INTERVAL   = 0
 DIFFICULTY_ADJUST  = 60
-INITIAL_DIFF       = 4
+INITIAL_DIFF       = 1
 
-GENESIS_MESSAGE    = "UNIVA Network 2026 - Tum Aglar Tek Cati Altinda - Evrensel Ozgurluk Agi"
-GENESIS_MINER      = "univa0000000000univa"  # 20 karakter standart genesis adresi
-GENESIS_TIME       = 1735689600.0
-VERSION            = "3.0.0"
+GENESIS_MESSAGE    = "UNIVA Network v5.0 — 5,000,000 Fixed Supply Genesis (Fatih Kaya, Abdullah Kaya, Inci Kaya)"
+GENESIS_MINER      = "univa0000000000univa"
+GENESIS_TIME       = 1764720000.0
+VERSION            = "5.0.0"
 CHAIN_FILE_PATH    = "univa_chain.json"
 
 
@@ -73,17 +71,21 @@ class Block:
         miner_address: str = "",
         reward: float = 0.0,
         merkle_root: str = None,
+        authority_pubkey: str = "",
+        authority_sig: str = "",
     ):
-        self.index         = index
-        self.timestamp     = timestamp or time.time()
-        self.transactions  = transactions
-        self.previous_hash = previous_hash
-        self.nonce         = nonce
-        self.difficulty    = difficulty
-        self.miner_address = miner_address
-        self.reward        = reward
-        self.merkle_root   = merkle_root or calculate_merkle_root(transactions)
-        self.hash          = self.calculate_hash()
+        self.index            = index
+        self.timestamp        = timestamp or time.time()
+        self.transactions     = transactions
+        self.previous_hash    = previous_hash
+        self.nonce            = nonce
+        self.difficulty       = difficulty
+        self.miner_address    = miner_address
+        self.reward           = reward
+        self.merkle_root      = merkle_root or calculate_merkle_root(transactions)
+        self.authority_pubkey = authority_pubkey or ""
+        self.authority_sig    = authority_sig or ""
+        self.hash             = self.calculate_hash()
 
     def calculate_hash(self) -> str:
         data = json.dumps({
@@ -99,7 +101,8 @@ class Block:
         return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
     def mine(self, difficulty: int, stop_event=None) -> bool:
-        target = "0" * difficulty
+        eff_diff = max(1, int(difficulty or 1))
+        target = "0" * eff_diff
         self.nonce = 0
         while not self.hash.startswith(target):
             if stop_event and stop_event.is_set():
@@ -108,8 +111,14 @@ class Block:
             self.hash = self.calculate_hash()
         return True
 
+    def sign_authority(self, authority_wallet) -> None:
+        """Sign the finalized block hash with an authorized PoA validator wallet."""
+        if authority_wallet is not None:
+            self.authority_pubkey = authority_wallet.public_key
+            self.authority_sig = authority_wallet.sign(self.hash)
+
     def to_dict(self) -> dict:
-        return {
+        d = {
             "index":         self.index,
             "timestamp":     self.timestamp,
             "merkle_root":   self.merkle_root,
@@ -121,19 +130,26 @@ class Block:
             "reward":        self.reward,
             "hash":          self.hash,
         }
+        if self.authority_pubkey:
+            d["authority_pubkey"] = self.authority_pubkey
+        if self.authority_sig:
+            d["authority_sig"] = self.authority_sig
+        return d
 
     @classmethod
     def from_dict(cls, d: dict) -> "Block":
         b = cls(
-            index         = d["index"],
-            transactions  = d["transactions"],
-            previous_hash = d["previous_hash"],
-            timestamp     = d["timestamp"],
-            nonce         = d["nonce"],
-            difficulty    = d["difficulty"],
-            miner_address = d.get("miner_address", ""),
-            reward        = d.get("reward", 0.0),
-            merkle_root   = d.get("merkle_root"),
+            index            = d["index"],
+            transactions     = d["transactions"],
+            previous_hash    = d["previous_hash"],
+            timestamp        = d["timestamp"],
+            nonce            = d["nonce"],
+            difficulty       = d["difficulty"],
+            miner_address    = d.get("miner_address", ""),
+            reward           = d.get("reward", 0.0),
+            merkle_root      = d.get("merkle_root"),
+            authority_pubkey = d.get("authority_pubkey", ""),
+            authority_sig    = d.get("authority_sig", ""),
         )
         b.hash = d["hash"]
         return b
@@ -141,7 +157,7 @@ class Block:
 
 class Blockchain:
     def __init__(self, auto_load_path: Optional[str] = CHAIN_FILE_PATH, network: Optional[str] = None):
-        from core.config import get_network_config
+        from core.config import get_network_config, load_genesis_manifest
 
         self._lock                = threading.RLock()
         self.net_config           = get_network_config(network)
@@ -156,6 +172,9 @@ class Blockchain:
         self.custom_balances      = {} # Token/Asset balances
         self.dex_state            = None # Injected by DEX engine
         self._validating_chain    = False
+        manifest                  = load_genesis_manifest()
+        self.authority_pubkeys    = set(manifest.get("authority_pubkeys", []))
+        self.authority_wallet     = None
 
         # Guvenli Baslatma: Eger diskte zincir varsa ASLA SIFIRLAMA, dogrudan yukle!
         if auto_load_path and os.path.exists(auto_load_path):
@@ -166,16 +185,34 @@ class Blockchain:
             self._create_genesis_block()
 
     def _create_genesis_block(self):
+        from core.config import load_genesis_manifest
         g_msg = self.net_config["genesis_message"]
         g_time = self.net_config["genesis_time"]
         g_miner = self.net_config["genesis_miner"]
-        genesis_tx = [{
-            "type":      "genesis",
-            "message":   g_msg,
-            "timestamp": g_time,
-            "to":        g_miner,
-            "amount":    0.0,
-        }]
+        manifest = load_genesis_manifest()
+        allocs = manifest.get("allocations", [])
+        genesis_tx = []
+        if self.network == "testnet":
+            genesis_tx.append({
+                "type":      "genesis",
+                "label":     "Testnet Genesis Faucet",
+                "message":   g_msg,
+                "timestamp": g_time,
+                "to":        g_miner,
+                "amount":    MAX_SUPPLY,
+            })
+        else:
+            for item in allocs:
+                genesis_tx.append({
+                    "type":      "genesis",
+                    "id":        item.get("id", ""),
+                    "label":     item.get("label", "Genesis"),
+                    "message":   g_msg,
+                    "timestamp": g_time,
+                    "to":        item["address"],
+                    "amount":    float(item["amount"]),
+                    "vested":    bool(item.get("vested", False)),
+                })
         genesis = Block(
             index          = 0,
             transactions   = genesis_tx,
@@ -188,6 +225,7 @@ class Blockchain:
         )
         genesis.hash = genesis.calculate_hash()
         self.chain = [genesis]
+        self.total_mined = MAX_SUPPLY
 
     @property
     def last_block(self) -> Block:
@@ -198,11 +236,48 @@ class Blockchain:
         return len(self.chain) - 1
 
     def get_current_reward(self, block_index: int = None) -> float:
-        idx = block_index if block_index is not None else (self.height + 1)
-        halvings = idx // HALVING_INTERVAL
-        reward = INITIAL_REWARD / (2 ** halvings)
-        remaining = MAX_SUPPLY - self.total_mined
-        return round(max(0.0, min(reward, remaining)), 8)
+        """v5.0 PoA: Fixed 5,000,000 supply minted at Genesis #0; block subsidy is always 0."""
+        return 0.0
+
+    def get_vesting_info(self, address: str, at_timestamp: Optional[float] = None) -> dict:
+        """Return on-chain vesting lock state (6-month cliff + 2-month steps over 6 tranches)."""
+        from core.config import VESTING_CLIFF_SECONDS, VESTING_STEP_SECONDS, VESTING_TOTAL_STEPS
+        from core.wallet import normalize_address
+
+        norm = normalize_address(address)
+        if not self.chain:
+            return {"vested": False, "total_allocated": 0.0, "unlocked_amount": 0.0, "locked_amount": 0.0, "tranches_unlocked": 0}
+
+        genesis = self.chain[0]
+        total_vested = sum(
+            float(tx.get("amount", 0.0))
+            for tx in genesis.transactions
+            if tx.get("type") == "genesis"
+            and tx.get("vested") is True
+            and normalize_address(tx.get("to", "")) == norm
+        )
+        if total_vested <= 0.0:
+            return {"vested": False, "total_allocated": 0.0, "unlocked_amount": 0.0, "locked_amount": 0.0, "tranches_unlocked": 0}
+
+        genesis_ts = float(genesis.timestamp)
+        now_ts = float(at_timestamp if at_timestamp is not None else max(time.time(), self.last_block.timestamp))
+        cliff_ts = genesis_ts + VESTING_CLIFF_SECONDS
+        if now_ts < cliff_ts:
+            tranches = 0
+        else:
+            tranches = min(VESTING_TOTAL_STEPS, 1 + int((now_ts - cliff_ts) // VESTING_STEP_SECONDS))
+
+        unlocked = round(total_vested * (tranches / VESTING_TOTAL_STEPS), 8)
+        locked = round(max(0.0, total_vested - unlocked), 8)
+        return {
+            "vested": True,
+            "total_allocated": round(total_vested, 8),
+            "unlocked_amount": unlocked,
+            "locked_amount": locked,
+            "tranches_unlocked": tranches,
+            "total_tranches": VESTING_TOTAL_STEPS,
+            "cliff_end_ts": cliff_ts,
+        }
 
     def get_median_time_past(self, n: int = 11) -> float:
         """
@@ -460,7 +535,8 @@ class Blockchain:
                 available = self.get_balance(
                     tx["from"], include_pending_outgoing=include_pending, at_timestamp=eff_ts
                 )
-                return available + 1e-8 >= amount + fee
+                locked = self.get_vesting_info(tx["from"], at_timestamp=eff_ts)["locked_amount"]
+                return (available - locked) + 1e-8 >= amount + fee
 
             if tx_type == "offline_reserve":
                 amount, fee = float(tx["amount"]), float(tx["fee"])
@@ -473,7 +549,8 @@ class Blockchain:
                 available = self.get_balance(
                     tx["from"], include_pending_outgoing=include_pending, at_timestamp=eff_ts
                 )
-                return available + 1e-8 >= amount + fee
+                locked = self.get_vesting_info(tx["from"], at_timestamp=eff_ts)["locked_amount"]
+                return (available - locked) + 1e-8 >= amount + fee
 
             if tx_type == "offline_spend":
                 rid = str(tx["reservation_id"])
@@ -582,16 +659,13 @@ class Blockchain:
         return tx
 
     def mine_pending_transactions(self, miner_address: str, stop_event=None, on_progress=None, reward_override: Optional[float] = None) -> Optional[Block]:
+        """PoA block sealing: seals pending transactions with 0.0 new coin subsidy."""
         with self._lock:
             from core.wallet import validate_address
             if not validate_address(miner_address, network=self.network):
-                raise ValueError("Invalid miner address")
+                raise ValueError("Invalid validator address")
             index = self.height + 1
-            base_subsidy = self.get_current_reward(index)
-            if reward_override is not None:
-                subsidy = round(max(0.0, min(float(reward_override), base_subsidy)), 8)
-            else:
-                subsidy = base_subsidy
+            subsidy = 0.0
             mtp = self.get_median_time_past(11)
             block_ts = max(time.time(), mtp + 1.0)
             # Re-check mempool against confirmed state, one transaction at a time.
@@ -604,21 +678,22 @@ class Blockchain:
                     accepted.append(tx)
                     fees = round(fees + float(tx["fee"]), 8)
             self.pending_transactions = accepted
-            if subsidy <= 0 and fees <= 0:
+            if not accepted and fees <= 0:
                 self.pending_transactions = original_pending
                 return None
             coinbase_tx = {"type": "coinbase", "from": "network_mint", "to": miner_address,
-                           "amount": round(subsidy + fees, 8), "subsidy": subsidy, "fees": fees,
-                           "message": f"UNIVA Block #{index} Mining Reward", "timestamp": block_ts}
+                           "amount": round(fees, 8), "subsidy": 0.0, "fees": fees,
+                           "message": f"UNIVA PoA Block #{index}", "timestamp": block_ts}
             txs = [coinbase_tx] + list(accepted)
             new_block = Block(index=index, transactions=txs, previous_hash=self.last_block.hash,
                               timestamp=block_ts, difficulty=self.difficulty,
-                              miner_address=miner_address, reward=subsidy)
+                              miner_address=miner_address, reward=0.0)
             if not new_block.mine(self.difficulty, stop_event):
                 return None
+            if getattr(self, "authority_wallet", None) is not None:
+                new_block.sign_authority(self.authority_wallet)
             self.chain.append(new_block)
             self.pending_transactions = []
-            self.total_mined = round(self.total_mined + subsidy, 8)
             self._adjust_difficulty()
             if self.chain_file_path:
                 self.save(self.chain_file_path)
@@ -651,18 +726,21 @@ class Blockchain:
                     return False
                 if not validate_address(block.miner_address, network=self.network):
                     return False
+                if getattr(self, "authority_pubkeys", None):
+                    from core.wallet import UnivaWallet
+                    if (
+                        block.authority_pubkey not in self.authority_pubkeys
+                        or not UnivaWallet.verify_signature(block.authority_pubkey, block.hash, block.authority_sig)
+                    ):
+                        return False
                 if not block.transactions or block.transactions[0].get("type") != "coinbase":
                     return False
                 if len([tx for tx in block.transactions if tx.get("type") == "coinbase"]) != 1:
                     return False
 
                 coinbase = block.transactions[0]
-                max_subsidy = self.get_current_reward(block.index)
                 blk_reward = float(block.reward)
-                # Parity with is_chain_valid(): allow valid rewards <= max_subsidy (e.g. mobile 10.0 vs PC 100.0)
-                if blk_reward < 0 or blk_reward > round(max_subsidy, 8) + 1e-8:
-                    return False
-                if self.total_mined + blk_reward > MAX_SUPPLY + 1e-8:
+                if abs(blk_reward) > 1e-8:
                     return False
 
                 txs = block.transactions[1:]
@@ -682,7 +760,7 @@ class Blockchain:
                     fees = round(fees + float(tx["fee"]), 8)
                 self.pending_transactions = old_pending
 
-                if blk_reward <= 0 and fees <= 0:
+                if blk_reward <= 0 and fees <= 0 and not txs:
                     return False
                 expected_coinbase = round(blk_reward + fees, 8)
                 if abs(float(coinbase.get("amount", -1)) - expected_coinbase) > 1e-8:
@@ -733,20 +811,8 @@ class Blockchain:
 
     @staticmethod
     def _compute_next_difficulty(chain_slice: List[Block], current_diff: int) -> int:
-        """Exact 60-block retargeting formula shared across live mining, reorg, and chain validation."""
-        height = len(chain_slice) - 1
-        if height < DIFFICULTY_ADJUST or height % DIFFICULTY_ADJUST != 0:
-            return current_diff
-        # Height 60 starts from block #1 (excluding static historical Genesis timestamp); all subsequent epochs span 60 blocks.
-        start_idx = max(1, height - DIFFICULTY_ADJUST)
-        elapsed = float(chain_slice[-1].timestamp) - float(chain_slice[start_idx].timestamp)
-        span = max(1, height - start_idx)
-        target = TARGET_BLOCK_TIME * span
-        if elapsed < target / 2:
-            return current_diff + 1
-        elif elapsed > target * 2:
-            return max(1, current_diff - 1)
-        return current_diff
+        """v5.0 PoA keeps constant difficulty = INITIAL_DIFF (1)."""
+        return INITIAL_DIFF
 
     def _adjust_difficulty(self):
         self.difficulty = self._compute_next_difficulty(self.chain, self.difficulty)
@@ -870,6 +936,12 @@ class Blockchain:
                 return False, 0.0, INITIAL_DIFF
             if genesis.merkle_root != calculate_merkle_root(genesis.transactions):
                 return False, 0.0, INITIAL_DIFF
+            total_subsidy = round(
+                sum(float(tx.get("amount", 0.0)) for tx in genesis.transactions if tx.get("type") == "genesis"),
+                8,
+            )
+            if total_subsidy > MAX_SUPPLY + 1e-8:
+                return False, 0.0, INITIAL_DIFF
             for i in range(1, len(candidate_chain)):
                 cur, prev = candidate_chain[i], candidate_chain[i - 1]
                 if cur.index != i or cur.previous_hash != prev.hash:
@@ -878,14 +950,20 @@ class Blockchain:
                     return False, 0.0, INITIAL_DIFF
                 if cur.difficulty != expected_difficulty or not cur.hash.startswith("0" * cur.difficulty):
                     return False, 0.0, INITIAL_DIFF
-                if cur.timestamp <= self._median_for_chain(candidate_chain[:i], 11):
+                if cur.timestamp <= self._median_for_chain(candidate_chain[:i], 11) or cur.timestamp > time.time() + 7200:
                     return False, 0.0, INITIAL_DIFF
                 if not validate_address(cur.miner_address, network=self.network):
                     return False, 0.0, INITIAL_DIFF
+                if getattr(self, "authority_pubkeys", None):
+                    from core.wallet import UnivaWallet
+                    if (
+                        cur.authority_pubkey not in self.authority_pubkeys
+                        or not UnivaWallet.verify_signature(cur.authority_pubkey, cur.hash, cur.authority_sig)
+                    ):
+                        return False, 0.0, INITIAL_DIFF
                 if not cur.transactions or cur.transactions[0].get("type") != "coinbase":
                     return False, 0.0, INITIAL_DIFF
-                subsidy = max(0.0, min(INITIAL_REWARD / (2 ** (i // HALVING_INTERVAL)), MAX_SUPPLY - total_subsidy))
-                if cur.reward < 0 or float(cur.reward) > round(subsidy, 8) + 1e-8:
+                if abs(float(cur.reward)) > 1e-8:
                     return False, 0.0, INITIAL_DIFF
                 coinbase = cur.transactions[0]
                 if coinbase.get("to") != cur.miner_address:
@@ -908,7 +986,7 @@ class Blockchain:
                     self.pending_transactions.append(tx)
                     fees = round(fees + float(tx["fee"]), 8)
                 expected_coinbase = round(float(cur.reward) + fees, 8)
-                if cur.reward <= 0 and fees <= 0:
+                if cur.reward <= 0 and fees <= 0 and len(cur.transactions) <= 1:
                     return False, 0.0, INITIAL_DIFF
                 if abs(float(coinbase.get("amount", -1)) - expected_coinbase) > 1e-8:
                     return False, 0.0, INITIAL_DIFF
@@ -987,8 +1065,8 @@ class Blockchain:
         return timestamps[len(timestamps)//2] if timestamps else 0.0
 
     def stats(self) -> dict:
-        elapsed_months = self.height // HALVING_INTERVAL
-        next_halving   = HALVING_INTERVAL - (self.height % HALVING_INTERVAL)
+        elapsed_months = (self.height // HALVING_INTERVAL) if HALVING_INTERVAL > 0 else 0
+        next_halving   = (HALVING_INTERVAL - (self.height % HALVING_INTERVAL)) if HALVING_INTERVAL > 0 else 0
         tip_hash = self.last_block.hash if self.chain else ""
         tip_key = (self.height, tip_hash)
         cached_key = getattr(self, "_stats_valid_key", None)

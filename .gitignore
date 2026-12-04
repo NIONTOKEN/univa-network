@@ -21,3 +21,7 @@ node_modules/
 .env
 extracted_user_zip/
 testnet_pack/
+legacy_backup/
+vaults/
+*.enc.json
+univa_genesis_manifest.json

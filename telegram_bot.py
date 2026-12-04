@@ -37,38 +37,76 @@ def get_webapp_url():
         pass
     return base
 
-def send_welcome(chat_id, first_name):
+def send_welcome(chat_id, first_name, lang="en", ref_code=""):
     app_url = get_webapp_url()
-    welcome_text = (
-        f"👋 **Merhaba {first_name}!**\n\n"
-        "🌐 **UNIVA Network Resmi Cüzdan ve Madencilik Botuna Hoş Geldiniz.**\n\n"
-        "⚡ **Sovereign Layer 1 Blockchain**\n"
-        "⛏️ **SHA-256 Proof-of-Work Madencilik**\n"
-        "🔗 **EVM & MetaMask Hibrit Köprüsü (Chain ID: 210001)**\n"
-        "💎 **21.000.001 UNIVA Maksimum Arz**\n\n"
-        "Cüzdanınızı açmak, bakiye görüntülemek ve tek tıkla madencilik başlatmak için aşağıdaki butona dokunun! 👇"
-    )
+    is_tr = str(lang or "").lower().startswith("tr")
+    if is_tr:
+        welcome_text = (
+            f"👋 **Merhaba {first_name}!**\n\n"
+            "🌐 **UNIVA Network v5.0 Resmi Cüzdan & Topluluk Botuna Hoş Geldiniz.**\n\n"
+            "⚡ **Egemen Layer 1 Blokzincir (PoA)**\n"
+            "💎 **5.000.000 UNIVA Sabit Arz (Sıfır Enflasyon)**\n"
+            "🔒 **Kurucu & Ekip Payları Zincir İçi Zaman Kilitli (6 Ay + 2 Ayda 1)**\n"
+            "🔗 **Ethereum / EVM Uyumlu RPC (Chain ID: 210001)**\n\n"
+            "Cüzdanınızı açmak, QR ile transfer yapmak veya token dağılımını incelemek için aşağıdaki butona dokunun! 👇"
+        )
+        btn_app = "🚀 UNIVA Cüzdanını Aç"
+        btn_about = "ℹ️ Biz Kimiz & Vizyon"
+    else:
+        welcome_text = (
+            f"👋 **Hello {first_name}!**\n\n"
+            "🌐 **Welcome to the Official UNIVA Network v5.0 Wallet & Community Bot.**\n\n"
+            "⚡ **Sovereign Layer 1 Blockchain (PoA)**\n"
+            "💎 **5,000,000 UNIVA Fixed Supply (Zero Inflation)**\n"
+            "🔒 **Founder & Team Vesting Enforced On-Chain (6m Cliff + 2m Steps)**\n"
+            "🔗 **Ethereum / EVM Compatible RPC (Chain ID: 210001)**\n\n"
+            "Tap below to open your wallet, send/receive via QR, or explore the network! 👇"
+        )
+        btn_app = "🚀 Open UNIVA Wallet"
+        btn_about = "ℹ️ About UNIVA"
+
+    game_url = app_url.replace("?node=", "/game.html?node=") if "?node=" in app_url else f"{app_url}/game.html"
+    if ref_code:
+        sep = "&" if "?" in game_url else "?"
+        game_url = f"{game_url}{sep}ref={ref_code}"
     reply_markup = {
         "inline_keyboard": [
-            [
-                {
-                    "text": "🚀 UNIVA WebApp Cüzdanını Aç",
-                    "web_app": {"url": app_url}
-                }
-            ],
-            [
-                {"text": "🌐 Web Cüzdan", "url": app_url},
-                {"text": "📖 GitHub Kaynak", "url": "https://github.com/NIONTOKEN/univa-network"}
-            ]
+            [{"text": btn_app, "web_app": {"url": app_url}}],
+            [{"text": "🎮 UNIVA Arena (100K Ödül)" if is_tr else "🎮 UNIVA Arena (100K Pool)", "web_app": {"url": game_url}}],
+            [{"text": btn_about, "callback_data": f"about:{'tr' if is_tr else 'en'}"}],
         ]
     }
-    payload = {
+    return api_call("sendMessage", {
         "chat_id": chat_id,
         "text": welcome_text,
         "parse_mode": "Markdown",
-        "reply_markup": reply_markup
-    }
-    return api_call("sendMessage", payload)
+        "reply_markup": reply_markup,
+    })
+
+
+def send_about(chat_id, lang="en"):
+    is_tr = str(lang or "").lower().startswith("tr")
+    if is_tr:
+        about_text = (
+            "🏛️ **UNIVA Network — Biz Kimiz & Amacımız**\n\n"
+            "UNIVA, karmaşık madencilik ve enflasyon yükü olmadan **5.000.000 sabit arzla** "
+            "tasarlanmış bağımsız bir Layer 1 blokzinciridir.\n\n"
+            "• **Şeffaf Dağılım (9 Genesis Kasası):** Ön Satış %20, Likidite %20, Vakıf %18, "
+            "Kurucu %15, Borsa %10, Ekip %10, Airdrop %3, TG Oyunu %2, Pazarlama %2.\n"
+            "• **Kilitli Güvenlik:** Kurucu ve Ekip payları ilk 6 ay tamamen kilitlidir; ardından her 2 ayda 1/6 açılır.\n"
+            "• **Web3 Uyumlu:** Yerel `univa...` adresi + MetaMask/Trust Wallet için `0x...` EVM RPC (Chain ID: 210001)."
+        )
+    else:
+        about_text = (
+            "🏛️ **UNIVA Network — Who We Are & Mission**\n\n"
+            "UNIVA is an independent Layer 1 blockchain built with a **5,000,000 fixed supply** "
+            "and zero inflation — no mining, no staking complexity.\n\n"
+            "• **Transparent 9-Vault Genesis:** Presale 20%, Liquidity 20%, Foundation 18%, "
+            "Founder 15%, Exchange 10%, Team 10%, Airdrop 3%, TG Game 2%, Marketing 2%.\n"
+            "• **On-Chain Vesting:** Founder & Team allocations are locked for 6 months, then unlock 1/6 every 2 months.\n"
+            "• **Web3 Ready:** Native `univa...` addresses + EVM JSON-RPC (`Chain ID: 210001`) for MetaMask & Trust Wallet."
+        )
+    return api_call("sendMessage", {"chat_id": chat_id, "text": about_text, "parse_mode": "Markdown"})
 
 def main():
     print(f"[UNIVA TELEGRAM BOT] Baslatiliyor... Token: {BOT_TOKEN[:10]}...")
@@ -99,16 +137,32 @@ def main():
             if updates and updates.get("ok"):
                 for u in updates.get("result", []):
                     offset = u["update_id"] + 1
+                    cb = u.get("callback_query")
+                    if cb:
+                        cb_data = cb.get("data", "")
+                        cb_chat = cb.get("message", {}).get("chat", {}).get("id")
+                        api_call("answerCallbackQuery", {"callback_query_id": cb.get("id")})
+                        if cb_data.startswith("about:") and cb_chat:
+                            send_about(cb_chat, cb_data.split(":", 1)[1])
+                        continue
                     msg = u.get("message")
                     if not msg:
                         continue
                     text = msg.get("text", "")
                     chat = msg.get("chat", {})
                     chat_id = chat.get("id")
-                    first_name = msg.get("from", {}).get("first_name", "Kullanıcı")
+                    user_obj = msg.get("from", {})
+                    first_name = user_obj.get("first_name", "User")
+                    lang = user_obj.get("language_code", "en")
 
                     if text.startswith("/start"):
-                        send_welcome(chat_id, first_name)
+                        parts = text.split(maxsplit=1)
+                        ref_code = ""
+                        if len(parts) > 1 and parts[1].startswith("ref_"):
+                            ref_code = parts[1][4:].strip()
+                        send_welcome(chat_id, first_name, lang=lang, ref_code=ref_code)
+                    elif text.startswith("/about") or text.startswith("/bizkimiz"):
+                        send_about(chat_id, lang=lang)
             time.sleep(1)
         except KeyboardInterrupt:
             print("Bot durduruldu.")

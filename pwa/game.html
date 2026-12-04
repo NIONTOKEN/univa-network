@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UNIVA PoA Seal Arena — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #12213f 0%, #070d1a 75%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    .title { font-size: 1.05rem; font-weight: 800; color: #fde047; }
+    .pill {
+      font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 99px;
+      background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; text-align: center; }
+    .stat-box { background: rgba(255,255,255,0.04); padding: 10px 6px; border-radius: 12px; }
+    .stat-val { font-size: 1.05rem; font-weight: 900; color: #ffffff; }
+    .stat-lbl { font-size: 0.68rem; color: #94a3b8; margin-top: 2px; }
+
+    /* TIMING SEAL BAR */
+    .arena-box { text-align: center; padding: 18px 12px; }
+    .track {
+      position: relative; height: 34px; border-radius: 99px;
+      background: #090f1d; border: 1px solid rgba(148, 163, 184, 0.3);
+      overflow: hidden; margin: 16px 0;
+    }
+    .zone {
+      position: absolute; top: 0; bottom: 0; left: 40%; width: 20%;
+      background: linear-gradient(90deg, rgba(212,175,55,0.25), rgba(250,204,21,0.65), rgba(212,175,55,0.25));
+      border-left: 2px solid #fde047; border-right: 2px solid #fde047;
+    }
+    .cursor {
+      position: absolute; top: 3px; bottom: 3px; width: 10px; border-radius: 6px;
+      background: #38bdf8; box-shadow: 0 0 12px #38bdf8; left: 0%;
+    }
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 13px 16px;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer; transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b1324; }
+    .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; }
+    .btn-sm { padding: 9px 12px; font-size: 0.78rem; width: auto; }
+    .input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: #090f1d; border: 1px solid rgba(148,163,184,0.3);
+      color: #ffffff; font-size: 0.82rem; font-family: monospace; margin-bottom: 10px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,0.12); font-size: 0.82rem; }
+    .row:last-child { border-bottom: none; }
+    #feedback { font-size: 0.8rem; min-height: 20px; margin-top: 8px; color: #fde047; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <div class="title">⚡ UNIVA PoA Seal Arena</div>
+        <span class="pill" id="pool-badge">Havuz: 100,000 UNIVA</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="st-points">0</div>
+          <div class="stat-lbl">Puanın</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="st-energy">10/10</div>
+          <div class="stat-lbl">Günlük Enerji</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="st-claimed">0</div>
+          <div class="stat-lbl">Çekilen UNIVA</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card arena-box">
+      <div style="font-size:0.86rem;font-weight:700;color:#cbd5e1;">
+        Mavi gösterge <span style="color:#fde047;">Altın Mühür Bölgesi</span>'ndeyken bas!
+      </div>
+      <div class="track">
+        <div class="zone"></div>
+        <div class="cursor" id="seal-cursor"></div>
+      </div>
+      <button class="btn btn-gold" onclick="triggerSeal()">⚡ BLOĞU MÜHÜRLE</button>
+      <div id="feedback">Hazır! Her doğru mühürleme 10–100 puan kazandırır.</div>
+    </div>
+
+    <div class="card">
+      <div class="title" style="font-size:0.92rem;margin-bottom:8px;">🎯 Günlük Görevler</div>
+      <div class="row">
+        <span>📅 Günlük Giriş Bonusu (+100 Puan)</span>
+        <button class="btn btn-blue btn-sm" onclick="doTask('daily_checkin')">Al</button>
+      </div>
+      <div class="row">
+        <span>📢 Telegram Bot & Topluluğuna Katıl (+250 Puan)</span>
+        <button class="btn btn-blue btn-sm" onclick="window.open('https://t.me/UnivaNetworkBot','_blank'); doTask('join_telegram')">Katıl & Al</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title" style="font-size:0.92rem;margin-bottom:6px;">🤝 Arkadaşını Davet Et (+150 Puan / Kişi)</div>
+      <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:10px;">
+        Davet ettiğin kişi ilk kez oynadığında <strong>+150 Puan</strong> kazanırsın. Davet Sayın: <strong id="st-refs" style="color:#fde047;">0</strong>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input class="input" id="ref-link-box" readonly style="margin-bottom:0;flex:1;font-size:0.74rem;" />
+        <button class="btn btn-gold btn-sm" onclick="copyRefLink()">📋 Kopyala</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title" style="font-size:0.92rem;margin-bottom:6px;">💎 UNIVA Cüzdanına Çek (500 Puan = 1 UNIVA)</div>
+      <input class="input" id="claim-addr" placeholder="UNIVA Adresin (univa...)" />
+      <button class="btn btn-blue" onclick="claimRewards()">🚀 Puanları UNIVA Olarak Çek</button>
+      <div id="claim-msg" style="font-size:0.78rem;margin-top:8px;color:#93c5fd;"></div>
+    </div>
+
+    <div class="card">
+      <div class="title" style="font-size:0.92rem;margin-bottom:8px;">🏆 Liderlik Tablosu</div>
+      <div id="leaderboard-list" style="font-size:0.8rem;color:#cbd5e1;">Yükleniyor...</div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+    const params = new URLSearchParams(window.location.search);
+    const NODE_URL = (params.get('node') || localStorage.getItem('univa_node_url') || window.location.origin).replace(/\/+$/, '');
+    const initData = tg ? (tg.initData || '') : '';
+    const demoId = localStorage.getItem('univa_game_demo_id') || ('player_' + Math.random().toString(36).slice(2, 8));
+    localStorage.setItem('univa_game_demo_id', demoId);
+    const savedAddr = localStorage.getItem('univa_public_addr') || '';
+    if (savedAddr) document.getElementById('claim-addr').value = savedAddr;
+
+    // Animated cursor
+    let pos = 0, dir = 1;
+    setInterval(() => {
+      pos += dir * 2.4;
+      if (pos >= 96) { pos = 96; dir = -1; }
+      if (pos <= 0) { pos = 0; dir = 1; }
+      document.getElementById('seal-cursor').style.left = pos + '%';
+    }, 20);
+
+    async function postApi(path, body) {
+      const r = await fetch(NODE_URL + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ init_data: initData, demo_id: demoId, ...body })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || d.error || 'Hata');
+      return d;
+    }
+
+    function renderState(data) {
+      const p = data.player || data;
+      if (p) {
+        document.getElementById('st-points').textContent = p.points ?? 0;
+        document.getElementById('st-energy').textContent = `${p.energy ?? 0}/10`;
+        document.getElementById('st-claimed').textContent = p.claimed_univa ?? 0;
+        const refEl = document.getElementById('st-refs');
+        if (refEl) refEl.textContent = p.referrals ?? 0;
+        const refBox = document.getElementById('ref-link-box');
+        if (refBox) {
+          const myId = p.id || demoId;
+          refBox.value = tg ? `https://t.me/UnivaNetworkBot?start=ref_${myId}` : `${window.location.origin}/game.html?ref=${encodeURIComponent(myId)}`;
+        }
+      }
+      if (data.pool_remaining_univa !== undefined) {
+        document.getElementById('pool-badge').textContent = `Havuz: ${Number(data.pool_remaining_univa).toLocaleString()} UNIVA`;
+      }
+      if (data.leaderboard) {
+        document.getElementById('leaderboard-list').innerHTML = data.leaderboard.length
+          ? data.leaderboard.map((u, i) => `<div class="row"><span>#${i + 1} ${u.username}</span><span>${u.total_points} Puan</span></div>`).join('')
+          : 'Henüz oyuncu yok.';
+      }
+    }
+
+    async function refreshState() {
+      try {
+        const data = await postApi('/api/v1/game/state', {});
+        renderState(data);
+      } catch (e) {
+        document.getElementById('leaderboard-list').textContent = 'Bağlantı bekleniyor: ' + e.message;
+      }
+    }
+
+    async function triggerSeal() {
+      const dist = Math.abs((pos + 2) - 50);
+      const score = Math.max(10, Math.round(100 - dist * 2));
+      const fb = document.getElementById('feedback');
+      try {
+        const res = await postApi('/api/v1/game/play', { precision_score: score, ref_by: params.get('ref') || '' });
+        fb.textContent = `✅ +${res.earned_points} puan kazandın!`;
+        await refreshState();
+      } catch (e) {
+        fb.textContent = '⚠️ ' + e.message;
+      }
+    }
+
+    async function doTask(taskId) {
+      const fb = document.getElementById('feedback');
+      try {
+        const res = await postApi('/api/v1/game/task', { task_id: taskId });
+        fb.textContent = `🎉 Görev tamamlandı: +${res.earned_points} puan!`;
+        await refreshState();
+      } catch (e) {
+        fb.textContent = '⚠️ ' + e.message;
+      }
+    }
+
+    function copyRefLink() {
+      const box = document.getElementById('ref-link-box');
+      if (!box || !box.value) return;
+      navigator.clipboard.writeText(box.value).then(() => {
+        document.getElementById('feedback').textContent = '🤝 Davet linkin panoya kopyalandı!';
+      });
+    }
+
+    async function claimRewards() {
+      const addr = document.getElementById('claim-addr').value.trim();
+      const msg = document.getElementById('claim-msg');
+      try {
+        const res = await postApi('/api/v1/game/claim', { univa_address: addr });
+        msg.textContent = `✅ ${res.payout_univa} UNIVA gönderildi! Durum: ${res.status}`;
+        await refreshState();
+      } catch (e) {
+        msg.textContent = '⚠️ ' + e.message;
+      }
+    }
+
+    refreshState();
+  </script>
+</body>
+</html>
