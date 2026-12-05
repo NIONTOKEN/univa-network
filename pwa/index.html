@@ -1326,7 +1326,7 @@
       </div>
       <!-- LUXURY METALLIC GOLD USER ACCOUNT PILL -->
       <div style="position:relative;">
-        <div class="premium-user-pill" id="header-user-pill" style="display:none;" onclick="toggleUserMenu()" data-tooltip="Kullanıcı Menüsü: Hesap Değiştir, Çıkış Yap veya Cüzdanı Aç">
+        <div class="premium-user-pill" id="header-user-pill" style="display:none;" onclick="toggleUserMenu()" title="Kullanıcı Menüsü">
           <svg class="mini-gold-univa-icon" viewBox="0 0 24 24" fill="none">
             <defs>
               <linearGradient id="goldMiniIconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1367,6 +1367,7 @@
         <div class="net-dot"></div>
         <span id="header-net-text">Node Syncing...</span>
       </div>
+      <button class="btn btn-sm" type="button" onclick="manualRefreshAll()" title="Verileri Yenile" style="background:rgba(15,23,42,0.06);border:1px solid var(--border);color:var(--text-primary);padding:7px 11px;border-radius:10px;font-weight:700;cursor:pointer;">🔄</button>
       <button class="btn btn-primary btn-sm header-launch-btn" id="header-launch-btn" onclick="navigate('dashboard')" data-tooltip="Operasyon ve Ağ Kontrol Panelini Başlat" data-i18n="Kontrol Paneli">Kontrol Paneli</button>
       <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
@@ -1407,45 +1408,39 @@
     <!-- 1. LANDING PAGE -->
     <section class="view-section active" id="view-landing">
       <div class="content-wrap" style="padding-top:24px;">
-        <!-- TOP UNIVA EXPLORER SEARCH BAR -->
-        <div class="card" style="margin-bottom:24px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <div style="font-size:0.86rem;font-weight:800;color:#20242B;display:flex;align-items:center;gap:8px;">
+        <!-- TOP UNIVA EXPLORER SEARCH BAR (COMPACT) -->
+        <div class="card" style="margin-bottom:14px;padding:14px 18px;border:1px solid #E2E8F0;background:rgba(255,255,255,0.94);">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <div style="font-size:0.82rem;font-weight:800;color:#1E293B;display:flex;align-items:center;gap:6px;">
               <span>🔍</span> <span data-i18n="UNIVA Blok Gezgini — Anlık Zincir Üzeri Arama">UNIVA Blok Gezgini — Anlık Zincir Üzeri Arama</span>
             </div>
-            <span class="badge badge-native" data-i18n="Blok · İşlem (0x...) · Adres (univa... / 0x...)">Blok · İşlem (0x...) · Adres (univa... / 0x...)</span>
+            <span class="badge badge-native" style="font-size:0.68rem;padding:3px 8px;" data-i18n="Blok · İşlem (0x...) · Adres (univa... / 0x...)">Blok · İşlem (0x...) · Adres (univa... / 0x...)</span>
           </div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <input class="form-input mono" id="home-explorer-query" style="flex:1;min-width:220px;border-radius:99px;padding:13px 20px;font-size:0.92rem;border:1px solid #C5CCD5;background:#F9FAFB;" placeholder="Blok numarası (ör. 1), İşlem Hash (0x...) veya Cüzdan Adresi (univa... / 0x...) yazın..." onkeydown="if(event.key==='Enter')executeHomeExplorerSearch()" data-tooltip="Aranacak Blok No, TX Hash veya Cüzdan Adresi">
-            <button class="btn btn-primary" onclick="executeHomeExplorerSearch()" style="border-radius:99px;padding:13px 24px;" data-tooltip="Zincirde arama yap" data-i18n="Gezginde Ara">Gezginde Ara</button>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input class="form-input mono" id="home-explorer-query" style="flex:1;min-width:200px;border-radius:12px;padding:9px 14px;font-size:0.84rem;border:1px solid #CBD5E1;background:#F8FAFC;" placeholder="Blok numarası (ör. 1), İşlem Hash (0x...) veya Cüzdan Adresi (univa... / 0x...) yazın..." onkeydown="if(event.key==='Enter')executeHomeExplorerSearch()" data-tooltip="Aranacak Blok No, TX Hash veya Cüzdan Adresi">
+            <button class="btn btn-primary btn-sm" onclick="executeHomeExplorerSearch()" style="border-radius:12px;padding:9px 16px;font-size:0.82rem;" data-tooltip="Zincirde arama yap" data-i18n="Gezginde Ara">Gezginde Ara</button>
           </div>
         </div>
 
-        <!-- ABOUT UNIVA / WHO WE ARE -->
-        <div class="card" style="margin-top:24px;border:1px solid rgba(59,130,246,0.28);">
-          <div class="card-header">
-            <div class="card-title" style="margin:0;">🏛️ UNIVA Nedir? · Biz Kimiz & Amacımız</div>
-            <span class="badge badge-native">v5.0 PoA · 5M Sabit Arz</span>
+        <!-- COMPACT UNIVA INFO PILLS (CLICK TO OPEN SLIDE DRAWER) -->
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;padding:10px 14px;border-radius:14px;background:rgba(15,23,42,0.04);border:1px solid rgba(15,23,42,0.08);">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:0.78rem;font-weight:800;color:#334155;" data-i18n="🏛️ UNIVA Nedir?">🏛️ UNIVA Nedir?</span>
+            <button type="button" class="btn btn-sm" onclick="openUnivaInfoDrawer('who')" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;border-radius:99px;padding:5px 12px;font-size:0.75rem;font-weight:700;" data-i18n="🎯 Biz Kimiz?">🎯 Biz Kimiz?</button>
+            <button type="button" class="btn btn-sm" onclick="openUnivaInfoDrawer('security')" style="background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;border-radius:99px;padding:5px 12px;font-size:0.75rem;font-weight:700;" data-i18n="🛡️ Hizmet & Güvenlik">🛡️ Hizmet & Güvenlik</button>
+            <button type="button" class="btn btn-sm" onclick="openUnivaInfoDrawer('web3')" style="background:#FEFCE8;color:#A16207;border:1px solid #FDE68A;border-radius:99px;padding:5px 12px;font-size:0.75rem;font-weight:700;" data-i18n="🌐 Web3 & Topluluk">🌐 Web3 & Topluluk</button>
           </div>
-          <div class="grid-3" style="margin-bottom:0;">
-            <div>
-              <div style="font-weight:800;font-size:0.9rem;margin-bottom:4px;">🎯 Biz Kimiz?</div>
-              <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.55;">
-                UNIVA Network; gereksiz enflasyon, yüksek enerji tüketen madencilik ve karmaşık köprü riskleri olmadan sade, hızlı ve şeffaf bir değer transfer ağı kurmak için geliştirilen bağımsız bir Layer 1 projesidir.
-              </div>
+          <span class="badge badge-native" style="font-size:0.68rem;">v5.0 PoA · 5M Sabit Arz</span>
+        </div>
+
+        <!-- SLIDE INFO MODAL / DRAWER -->
+        <div id="univa-info-drawer" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.45);z-index:9998;align-items:flex-end;justify-content:center;padding:16px;" onclick="if(event.target===this)closeUnivaInfoDrawer()">
+          <div style="background:#FFFFFF;border-radius:18px;max-width:520px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.22);border:1px solid #E2E8F0;animation:fadeIn 0.2s ease;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid #E2E8F0;padding-bottom:10px;">
+              <div id="univa-drawer-title" style="font-weight:800;font-size:1rem;color:#0F172A;"></div>
+              <button type="button" onclick="closeUnivaInfoDrawer()" style="background:#F1F5F9;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:800;">✕</button>
             </div>
-            <div>
-              <div style="font-weight:800;font-size:0.9rem;margin-bottom:4px;">🛡️ Hizmetimiz & Güvenlik</div>
-              <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.55;">
-                5.000.000 sabit arz Genesis #0’da tek seferde üretilmiştir. Kurucu (%15) ve Ekip (%10) payları ilk 6 ay tam kilitli, sonrasında 2 ayda bir 1/6 açılımlı zincir içi Vesting koruması altındadır.
-              </div>
-            </div>
-            <div>
-              <div style="font-weight:800;font-size:0.9rem;margin-bottom:4px;">🌐 Web3 & Topluluk</div>
-              <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.55;">
-                Hem yerel <span class="mono">univa...</span> QR cüzdanını hem de MetaMask/Trust Wallet için <span class="mono">Chain ID: 210001</span> EVM RPC desteğini sunar; Telegram Mini App üzerinden topluluk ödülleri dağıtır.
-              </div>
-            </div>
+            <div id="univa-drawer-body" style="font-size:0.86rem;color:#334155;line-height:1.65;"></div>
           </div>
         </div>
 
@@ -1508,7 +1503,7 @@
           </div>
 
           <!-- 9 INDEPENDENT LIVE CATEGORY TRACKERS -->
-          <div id="tok-categories-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
+          <div id="tok-categories-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
             <div style="color:var(--text-muted);font-size:0.84rem;">Kategori verileri yükleniyor...</div>
           </div>
 
@@ -2728,32 +2723,32 @@ Block Explorer: https://univa-network-l1.vercel.app
     <!-- 12. WALLET VAULT (SCREENSHOT 1 PORTFOLIO HERO + MULTI-CHAIN ACCORDION + LEGACY VAULT) -->
     <section class="view-section" id="view-wallet">
       <div class="content-wrap">
-        <!-- ROYAL BLUE GRADIENT PORTFOLIO CARD -->
+        <!-- ROYAL BLUE GRADIENT PORTFOLIO CARD (REAL ON-CHAIN BALANCES, NO FAKE PRICE) -->
         <div class="portfolio-hero-card">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <div style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:700;color:rgba(255,255,255,0.9);">
-              <span>Toplam Varlık Değeri</span>
+              <span data-i18n="Cüzdan Bakiyesi (Canlı L1)">Cüzdan Bakiyesi (Canlı L1)</span>
               <button type="button" onclick="togglePortfolioMask()" style="background:none;border:none;color:#FFFFFF;cursor:pointer;font-size:1rem;padding:0;" title="Bakiyeyi Gizle / Göster">👁️</button>
             </div>
-            <button type="button" id="w-currency-toggle-btn" onclick="togglePortfolioCurrency()" style="background:rgba(15,23,42,0.45);border:1px solid rgba(255,255,255,0.25);color:#FFFFFF;border-radius:10px;padding:5px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">
-              USD ▾
-            </button>
+            <span id="w-currency-toggle-btn" style="background:rgba(15,23,42,0.45);border:1px solid rgba(255,255,255,0.25);color:#FFFFFF;border-radius:10px;padding:5px 10px;font-size:0.74rem;font-weight:800;">
+              USDT
+            </span>
           </div>
 
-          <div class="mono" id="w-portfolio-total-fiat" style="font-size:2.35rem;font-weight:900;margin:10px 0 4px;letter-spacing:-0.8px;">
-            $0.00
+          <div class="mono" id="w-portfolio-total-fiat" style="font-size:2.1rem;font-weight:900;margin:10px 0 4px;letter-spacing:-0.6px;">
+            0.0000 UNIVA
           </div>
 
           <div class="portfolio-sub-grid">
             <div class="portfolio-sub-box">
               <div style="font-size:0.66rem;font-weight:800;color:#BFDBFE;letter-spacing:0.5px;">ÇOKLU AĞ KASASI (USDT)</div>
               <div class="mono" id="w-sub-bridge-bal" style="font-size:1.05rem;font-weight:900;margin-top:4px;">0.00 USDT</div>
-              <div class="mono" id="w-sub-bridge-fiat" style="font-size:0.74rem;color:#93C5FD;margin-top:2px;">≈ $0.00</div>
+              <div class="mono" id="w-sub-bridge-fiat" style="font-size:0.72rem;color:#93C5FD;margin-top:2px;">Gerçek USDT Bakiyesi</div>
             </div>
             <div class="portfolio-sub-box">
               <div style="font-size:0.66rem;font-weight:800;color:#FDE047;letter-spacing:0.5px;">UNIVA (CANLI L1)</div>
               <div class="mono" id="w-sub-univa-bal" style="font-size:1.05rem;font-weight:900;margin-top:4px;">0.0000 UNIVA</div>
-              <div class="mono" id="w-sub-univa-fiat" style="font-size:0.74rem;color:#93C5FD;margin-top:2px;">≈ $0.00</div>
+              <div class="mono" id="w-sub-univa-fiat" style="font-size:0.72rem;color:#93C5FD;margin-top:2px;">Fiyat Henüz Belirlenmedi</div>
             </div>
           </div>
         </div>
@@ -2825,9 +2820,17 @@ Block Explorer: https://univa-network-l1.vercel.app
               </div>
             </div>
 
-            <!-- EXTERNAL WEB3 CONNECT -->
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-              <button type="button" class="btn btn-metallic btn-sm" onclick="connectExternalWeb3Wallet()" style="flex:1;min-width:180px;">🦊 MetaMask / Web3 Cüzdana Ekle</button>
+            <!-- EXTERNAL WEB3 CONNECT (ALL MAJOR WALLETS + AUTO ADD CHAIN) -->
+            <div style="margin-top:12px;">
+              <div style="font-size:0.74rem;font-weight:700;color:#94A3B8;margin-bottom:6px;" data-i18n="Web3 Cüzdan Bağla & UNIVA Ağını Otomatik Ekle:">Web3 Cüzdan Bağla & UNIVA Ağını Otomatik Ekle:</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-metallic btn-sm" onclick="connectExternalWeb3Wallet('metamask')" style="flex:1;min-width:115px;">🦊 MetaMask</button>
+                <button type="button" class="btn btn-metallic btn-sm" onclick="connectExternalWeb3Wallet('okx')" style="flex:1;min-width:115px;">✖️ OKX Wallet</button>
+                <button type="button" class="btn btn-metallic btn-sm" onclick="connectExternalWeb3Wallet('binance')" style="flex:1;min-width:115px;">🟡 Binance</button>
+                <button type="button" class="btn btn-metallic btn-sm" onclick="connectExternalWeb3Wallet('trust')" style="flex:1;min-width:115px;">🛡️ Trust</button>
+                <button type="button" class="btn btn-metallic btn-sm" onclick="connectExternalWeb3Wallet('phantom')" style="flex:1;min-width:115px;">👻 Phantom</button>
+                <button type="button" class="btn btn-metallic btn-sm" onclick="connectExternalWeb3Wallet('auto')" style="flex:1;min-width:115px;">🌐 Diğer Web3</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2934,17 +2937,21 @@ Block Explorer: https://univa-network-l1.vercel.app
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title">Quick Transfer (ECDSA Signed)</div>
+              <div class="card-title" data-i18n="Hızlı Transfer (ECDSA İmzalı)">Hızlı Transfer (ECDSA İmzalı)</div>
             </div>
             <div class="form-group">
-              <label class="form-label">Recipient Address</label>
-              <input class="form-input mono" id="w-send-to" placeholder="univaf63aua23vxdvcmvkunx66yzh2 or 0x...">
+              <label class="form-label" data-i18n="Alıcı Adresi">Alıcı Adresi</label>
+              <input class="form-input mono" id="w-send-to" placeholder="univa... veya 0x...">
             </div>
             <div class="form-group">
-              <label class="form-label">Amount (UNIVA)</label>
+              <label class="form-label" data-i18n="Miktar (UNIVA)">Miktar (UNIVA)</label>
               <input class="form-input mono" type="number" id="w-send-amt" placeholder="0.0">
             </div>
-            <button class="btn btn-primary" style="width:100%;" onclick="executeSendTransaction()">Sign & Broadcast Transaction</button>
+            <div class="form-group">
+              <label class="form-label" data-i18n="Memo / Açıklama (Opsiyonel)">Memo / Açıklama (Opsiyonel)</label>
+              <input class="form-input" id="w-send-memo" maxlength="120" placeholder="Örn: Fatura, Bağış, Test Notu...">
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="executeSendTransaction()" data-i18n="İmzala ve Ağda Yayınla">İmzala ve Ağda Yayınla</button>
             <div id="w-send-feedback" style="margin-top:10px;font-size:0.82rem;"></div>
           </div>
         </div>
@@ -3367,14 +3374,21 @@ Block Explorer: https://univa-network-l1.vercel.app
 
       blocks.forEach(b => {
         const timeStr = new Date(b.timestamp * 1000).toLocaleTimeString();
-        const rew = (b.reward !== null && b.reward !== undefined) ? Number(b.reward) : 100.0;
-        const tierTag = rew < 100.0 ? '<span class="badge badge-native" style="margin-left:6px;font-size:0.68rem;">📱 Mobil</span>' : '<span class="badge" style="margin-left:6px;font-size:0.68rem;background:#EEF2F7;color:#20242B;">🖥️ PC</span>';
-        dashRows += `<tr>
+        const rew = (b.reward !== null && b.reward !== undefined) ? Number(b.reward) : 0.0;
+        const txs = Array.isArray(b.transactions) ? b.transactions : [];
+        const userTxs = txs.filter(t => t.type !== 'coinbase' && t.type !== 'genesis');
+        const sealBadge = b.index === 0
+          ? '<span class="badge" style="margin-left:6px;font-size:0.66rem;background:#FEF3C7;color:#92400E;">🏛️ Genesis #0</span>'
+          : '<span class="badge badge-native" style="margin-left:6px;font-size:0.66rem;">🛡️ PoA Otorite</span>';
+        const txSummary = userTxs.length > 0
+          ? `${userTxs.length} Transfer (${Number(userTxs[0].amount || 0)} UNIVA)`
+          : (b.index === 0 ? '9 Genesis Kasası (5M)' : `${txs.length} İşlem`);
+        dashRows += `<tr style="cursor:pointer;" onclick="inspectBlock(${b.index})">
           <td class="mono" style="font-weight:700;color:var(--blue);">#${b.index}</td>
           <td class="mono" style="font-size:0.75rem;">${b.hash.substring(0, 20)}...</td>
           <td class="mono" style="font-size:0.75rem;">${b.miner_address ? b.miner_address.substring(0, 16) + '...' : 'Genesis'}</td>
-          <td class="mono">${b.transactions ? b.transactions.length : 1}</td>
-          <td class="mono" style="color:var(--success);">+${rew}${tierTag}</td>
+          <td class="mono" style="font-size:0.75rem;">${txSummary}</td>
+          <td class="mono" style="color:var(--success);">${rew} UNIVA${sealBadge}</td>
           <td style="font-size:0.75rem;color:var(--text-muted);">${timeStr}</td>
         </tr>`;
 
@@ -3382,9 +3396,9 @@ Block Explorer: https://univa-network-l1.vercel.app
           <td class="mono" style="font-weight:700;color:var(--blue);">#${b.index}</td>
           <td class="mono" style="font-size:0.75rem;">${b.hash.substring(0, 24)}...</td>
           <td class="mono" style="font-size:0.75rem;">${b.miner_address ? b.miner_address.substring(0, 18) + '...' : 'Genesis'}</td>
-          <td class="mono">${b.difficulty}</td>
-          <td class="mono" style="color:var(--success);">+${rew} UNIVA${tierTag}</td>
-          <td><button class="btn btn-metallic btn-sm" onclick="inspectBlock(${b.index})">Inspect</button></td>
+          <td class="mono">${txSummary}</td>
+          <td class="mono" style="color:var(--success);">${rew} UNIVA${sealBadge}</td>
+          <td><button class="btn btn-metallic btn-sm" onclick="inspectBlock(${b.index})">Detay</button></td>
         </tr>`;
       });
 
@@ -4353,6 +4367,7 @@ Block Explorer: https://univa-network-l1.vercel.app
       walletEvm = '';
       walletPrivKey = '';
       walletMnemonic = '';
+      try { sessionStorage.removeItem('univa_active_session_kp'); } catch (_) {}
       const userPill = document.getElementById('header-user-pill');
       if (userPill) userPill.style.display = 'none';
       setVaultAuthMode('login');
@@ -4371,6 +4386,17 @@ Block Explorer: https://univa-network-l1.vercel.app
 
 
     function initWalletSecurity() {
+      try {
+        const cachedSession = sessionStorage.getItem('univa_active_session_kp');
+        if (cachedSession) {
+          const kp = JSON.parse(cachedSession);
+          if (kp && kp.address && kp.private_key) {
+            activateWallet(kp);
+            initUniversalTooltips();
+            return;
+          }
+        }
+      } catch (_) {}
       const stored = localStorage.getItem('univa_vault_v5');
       const allUsers = getSavedVaultUsers();
       const hasAnyUser = stored || Object.keys(allUsers).length > 0;
@@ -4383,6 +4409,11 @@ Block Explorer: https://univa-network-l1.vercel.app
       }
       if (modal) modal.classList.add('active');
       initUniversalTooltips();
+    }
+
+    async function manualRefreshAll() {
+      showToast('🔄 Ağ ve cüzdan verileri yenileniyor...');
+      await fetchLiveStats();
     }
 
     function toggleImportMode() {
@@ -4559,6 +4590,7 @@ Block Explorer: https://univa-network-l1.vercel.app
       walletMnemonic = kp.mnemonic || '';
       localStorage.setItem('univa_public_addr', walletAddr);
       localStorage.setItem('univa_public_evm', walletEvm);
+      try { sessionStorage.setItem('univa_active_session_kp', JSON.stringify(kp)); } catch (_) {}
 
       const userPill = document.getElementById('header-user-pill');
       const userTxt = document.getElementById('header-user-text');
@@ -4744,10 +4776,13 @@ Block Explorer: https://univa-network-l1.vercel.app
           nonce: nonce,
           public_key: pubKey
         };
+        const memoEl = document.getElementById('w-send-memo');
+        const memo = memoEl ? memoEl.value.trim() : '';
         const canon = canonicalTxMessageJS(tx);
         const { sha256Hex, signature } = await signSecp256k1Offline(walletPrivKey, canon);
         tx.tx_id = sha256Hex;
         tx.signature = signature;
+        if (memo) tx.memo = memo;
 
         const res = await apiCall('/tx', {
           method: 'POST',
@@ -4757,6 +4792,14 @@ Block Explorer: https://univa-network-l1.vercel.app
 
         if (res && res.status === 'ok') {
           localStorage.setItem(nonceKey, String(nonce + 1));
+          if (memo && res.tx_id) {
+            try {
+              const memos = JSON.parse(localStorage.getItem('univa_tx_memos') || '{}');
+              memos[res.tx_id] = memo;
+              localStorage.setItem('univa_tx_memos', JSON.stringify(memos));
+            } catch (_) {}
+          }
+          if (memoEl) memoEl.value = '';
           fb.innerHTML = `<span style="color:var(--success);font-weight:700;">✓ Transfer başarıyla imzalandı ve ağa işlendi! TX ID: ${res.tx_id.substring(0, 22)}...</span>`;
           document.getElementById('w-send-amt').value = '';
           showToast('✓ Transfer gönderildi: ' + amt + ' UNIVA');
@@ -6044,38 +6087,26 @@ Block Explorer: https://univa-network-l1.vercel.app
     }
 
     function togglePortfolioCurrency() {
-      walletPortfolioCurrency = walletPortfolioCurrency === 'USD' ? 'TRY' : 'USD';
+      walletPortfolioCurrency = 'USDT';
       const btn = document.getElementById('w-currency-toggle-btn');
-      if (btn) btn.textContent = walletPortfolioCurrency + ' ▾';
+      if (btn) btn.textContent = 'USDT';
       updatePortfolioSuiteCard(window.liveUnivaBalance || 0);
     }
 
     function updatePortfolioSuiteCard(univaBal) {
       const uBal = Number(univaBal || 0);
-      const bPriceUsd = Number(window.borsaUnivaUsdPrice || 0.10);
-      const fxTry = Number(window.univaUsdTryRate || 34.80);
-      const univaUsd = uBal * bPriceUsd;
-      const bridgeUsd = Number(walletBridgeUsdtBal || 0);
-      const totalUsd = univaUsd + bridgeUsd;
-
-      const fmtFiat = (usd) => {
-        if (walletPortfolioMasked) return '••••••';
-        if (walletPortfolioCurrency === 'TRY') {
-          return '₺' + (usd * fxTry).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-        return '$' + usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      };
+      const bridgeUsdt = Number(walletBridgeUsdtBal || 0);
 
       const elTot = document.getElementById('w-portfolio-total-fiat');
       const elBr = document.getElementById('w-sub-bridge-bal');
       const elBrF = document.getElementById('w-sub-bridge-fiat');
       const elUn = document.getElementById('w-sub-univa-bal');
       const elUnF = document.getElementById('w-sub-univa-fiat');
-      if (elTot) elTot.textContent = fmtFiat(totalUsd);
-      if (elBr) elBr.textContent = walletPortfolioMasked ? '•••• USDT' : `${bridgeUsd.toFixed(2)} USDT`;
-      if (elBrF) elBrF.textContent = `≈ ${fmtFiat(bridgeUsd)}`;
+      if (elTot) elTot.textContent = walletPortfolioMasked ? '•••••• UNIVA' : `${uBal.toLocaleString('en-US', { maximumFractionDigits: 4 })} UNIVA`;
+      if (elBr) elBr.textContent = walletPortfolioMasked ? '•••• USDT' : `${bridgeUsdt.toFixed(2)} USDT`;
+      if (elBrF) elBrF.textContent = 'Gerçek USDT Bakiyesi';
       if (elUn) elUn.textContent = walletPortfolioMasked ? '•••• UNIVA' : `${uBal.toLocaleString('en-US', { maximumFractionDigits: 4 })} UNIVA`;
-      if (elUnF) elUnF.textContent = `≈ ${fmtFiat(univaUsd)}`;
+      if (elUnF) elUnF.textContent = 'Fiyat Henüz Belirlenmedi';
     }
 
     // ─── UNIVA MINI CEX & MULTI-CHAIN ADDRESS RESOLVER ───
@@ -6552,24 +6583,66 @@ Block Explorer: https://univa-network-l1.vercel.app
       if (showFeedback) showToast('✓ Tüm ağların gerçek bakiyeleri güncellendi!');
     }
 
-    async function connectExternalWeb3Wallet() {
-      if (typeof window.ethereum === 'undefined') {
-        showToast('Tarayıcıda MetaMask / Trust Wallet / OKX eklentisi bulunamadı.');
+    function openUnivaInfoDrawer(topic) {
+      const lang = (localStorage.getItem('univa_lang') || 'tr').startsWith('en') ? 'en' : 'tr';
+      const content = {
+        who: {
+          tr: ['🎯 Biz Kimiz?', 'UNIVA Network; gereksiz enflasyon, yüksek enerji tüketen madencilik ve karmaşık köprü riskleri olmadan sade, hızlı (~3 sn blok) ve şeffaf bir değer transfer ağı kurmak için geliştirilen bağımsız bir Layer 1 blokzincir projesidir.'],
+          en: ['🎯 Who Are We?', 'UNIVA Network is an independent Layer 1 blockchain built for fast (~3s block), transparent value transfer without inflation, energy-heavy mining, or risky bridges.']
+        },
+        security: {
+          tr: ['🛡️ Hizmetimiz & Güvenlik', '5.000.000 sabit UNIVA arzı Genesis #0 bloğunda tek seferde üretilmiştir. Kurucu (%15) ve Ekip (%10) payları ilk 6 ay tam kilitli, ardından 2 ayda bir 1/6 açılımlı zincir içi Vesting koruması altındadır.'],
+          en: ['🛡️ Service & Security', 'The fixed 5,000,000 UNIVA supply was minted once at Genesis #0. Founder (15%) and Team (10%) allocations have a strict 6-month cliff followed by 1/6 bi-monthly on-chain vesting.']
+        },
+        web3: {
+          tr: ['🌐 Web3 & Topluluk', 'Hem yerel <span class="mono">univa...</span> QR cüzdanını hem de MetaMask, OKX, Trust Wallet ve Binance Web3 Wallet için <span class="mono">Chain ID: 210001</span> EVM RPC desteğini sunar; Telegram Mini App üzerinden topluluk ödülleri dağıtır.'],
+          en: ['🌐 Web3 & Community', 'Supports both native <span class="mono">univa...</span> QR wallets and <span class="mono">Chain ID: 210001</span> EVM RPC for MetaMask, OKX, Trust Wallet, and Binance Web3 Wallet, plus Telegram Mini App rewards.']
+        }
+      };
+      const item = (content[topic] || content.who)[lang];
+      const tEl = document.getElementById('univa-drawer-title');
+      const bEl = document.getElementById('univa-drawer-body');
+      const dEl = document.getElementById('univa-info-drawer');
+      if (tEl) tEl.textContent = item[0];
+      if (bEl) bEl.innerHTML = item[1];
+      if (dEl) dEl.style.display = 'flex';
+    }
+    function closeUnivaInfoDrawer() {
+      const dEl = document.getElementById('univa-info-drawer');
+      if (dEl) dEl.style.display = 'none';
+    }
+
+    function resolveWeb3Provider(walletType = 'auto') {
+      const providers = Array.isArray(window.ethereum?.providers) ? window.ethereum.providers : [];
+      if (walletType === 'okx') return window.okxwallet || providers.find(p => p.isOkxWallet || p.isOKExWallet) || window.ethereum;
+      if (walletType === 'binance') return window.BinanceChain || providers.find(p => p.isBinance) || window.ethereum;
+      if (walletType === 'trust') return window.trustwallet || providers.find(p => p.isTrust || p.isTrustWallet) || window.ethereum;
+      if (walletType === 'phantom') return window.phantom?.ethereum || providers.find(p => p.isPhantom) || window.ethereum;
+      if (walletType === 'metamask') return providers.find(p => p.isMetaMask && !p.isOkxWallet && !p.isTrust) || window.ethereum;
+      return window.ethereum || window.okxwallet || window.BinanceChain || window.trustwallet || window.phantom?.ethereum;
+    }
+
+    async function connectExternalWeb3Wallet(walletType = 'auto') {
+      const provider = resolveWeb3Provider(walletType);
+      if (!provider) {
+        showToast('Tarayıcıda Web3 cüzdan eklentisi bulunamadı (MetaMask, OKX, Binance, Trust vb.).');
         return;
       }
       try {
-        await window.ethereum.request({ method: 'eth_requestAccounts' });
-        await window.ethereum.request({
-          method: 'wallet_addEthereumChain',
-          params: [{
-            chainId: '0x33451', // 210001
-            chainName: 'UNIVA Sovereign L1',
-            nativeCurrency: { name: 'UNIVA', symbol: 'UNIVA', decimals: 18 },
-            rpcUrls: [NODE_URL + '/rpc'],
-            blockExplorerUrls: ['https://univa-network-l1.vercel.app']
-          }]
-        });
-        showToast('✓ UNIVA Ağı (Chain ID: 210001) Web3 Cüzdanınıza başarıyla eklendi!');
+        await provider.request({ method: 'eth_requestAccounts' });
+        const chainParams = {
+          chainId: '0x33451', // 210001
+          chainName: 'UNIVA Sovereign L1',
+          nativeCurrency: { name: 'UNIVA', symbol: 'UNIVA', decimals: 18 },
+          rpcUrls: [NODE_URL + '/rpc'],
+          blockExplorerUrls: ['https://univa-network-l1.vercel.app']
+        };
+        try {
+          await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x33451' }] });
+        } catch (switchErr) {
+          await provider.request({ method: 'wallet_addEthereumChain', params: [chainParams] });
+        }
+        showToast('✓ UNIVA Ağı (Chain ID: 210001) Web3 cüzdanınıza otomatik eklendi!');
       } catch (err) {
         showToast('Web3 bağlantı notu: ' + (err.message || 'İptal edildi'));
       }
@@ -8216,7 +8289,7 @@ Block Explorer: https://univa-network-l1.vercel.app
       ["Mining Center", "Madencilik Merkezi"],
       ["Gezginde Ara", "Search Explorer"],
       ["Search Explorer", "Gezginde Ara"],
-["ÖNEMLİ TRANSFER VE CÜZDAN UYARISI / CRITICAL TRANSFER NOTICE", "ÖNEMLİ TRANSFER VE CÜZDAN UYARISI"], ["CRITICAL TRANSFER NOTICE", "ÖNEMLİ TRANSFER VE CÜZDAN UYARISI"], ["UNIVA Cüzdan İçi Transferler:", "UNIVA Internal Wallet Transfers:"], ["UNIVA kendi cüzdan kasası (Wallet Vault) içindeki transferlerde", "For transfers inside the UNIVA Wallet Vault, the"], ["ile başlayan 30 karakterli yerel L1 adresi", "30-character native L1 address"], ["kullanılır.", "is used."], ["⚠️ MetaMask, Trust Wallet, OKX Wallet ve Tüm Web3 Cüzdanları:", "⚠️ MetaMask, Trust Wallet, OKX Wallet & All Web3 Wallets:"], ["Dış Web3 cüzdanlarına gönderim yaparken veya bu cüzdanlardan transfer alırken", "When sending to or receiving from external Web3 wallets, you must use the"], ["mutlaka", "EVM address starting with"], ["ile başlayan EVM Adresi", "0x... EVM Address"], ["kullanılmalıdır!", "without fail!"], ["⛽ Gaz (Ağ) Ücreti Nereye Gider?:", "⛽ Where Does the Gas (Network) Fee Go?:"], ["Ağ üzerindeki her transferden kesilen küçük gaz ücreti aracıya gitmez; doğrudan o bloğu doğrulayıp üreten", "The small gas fee deducted from each transfer does not go to any middleman; it is added directly to the"], ["madencinin blok ödülüne", "miner's block reward"], ["eklenir.", "for validating and sealing that block."], ["UNIVA Block Explorer — Instant On-Chain Search", "UNIVA Blok Gezgini — Anlık Zincir Üzeri Arama"], ["Block · Transaction (0x...) · Address (univa... / 0x...)", "Blok · İşlem (0x...) · Adres (univa... / 0x...)"], ["Enter Block Height (e.g. 62), TX Hash (0x...), or Wallet Address (univa... / 0x...)...", "Blok numarası (ör. 62), İşlem Hash (0x...) veya Cüzdan Adresi (univa... / 0x...) yazın..."], ["Search Explorer", "Gezginde Ara"], ["Latest On-Chain Transactions (Transfers & Block Rewards)", "Son Zincir İçi İşlemler (Transferler & Blok Ödülleri)"], ["🔄 Refresh Transactions", "🔄 İşlemleri Yenile"], ["Transaction ID (TX Hash)", "İşlem ID (TX Hash)"], ["Type", "Tür"], ["Sender", "Gönderen"], ["Recipient", "Alıcı"], ["Amount", "Miktar"], ["Block", "Blok"], ["Loading recent transactions...", "Son işlemler yükleniyor..."], ["Blok Ödülü", "Block Reward"], ["Henüz işlem kaydı bulunamadı.", "No transaction records found yet."], ["Miner Leaderboard & Blocks Mined per Address", "Madenci Sıralaması & Adres Başına Bulunan Bloklar"], ["🔄 Refresh Miners", "🔄 Madencileri Yenile"], ["Miner Address", "Madenci Adresi"], ["Node Type", "Düğüm Türü"], ["Blocks Mined", "Bulunan Blok"], ["Confirmed Balance", "Onaylı Bakiye"], ["Loading miner stats...", "Madenci istatistikleri yükleniyor..."], ["100.0 UNIVA (PC) / 10.0 UNIVA (Mobile)", "100.0 UNIVA (PC) / 10.0 UNIVA (Mobil)"], ["📱 Mobile", "📱 Mobil"], ["Ecosystem", "Ekosistem"], ["Technology", "Teknoloji"], ["Community & Code", "Topluluk ve Kod"], ["Operations Dashboard", "Operasyon Kontrol Paneli"], ["Block Explorer", "Blok Gezgini"], ["Network Center", "Ağ Merkezi"], ["Mining Operations", "Madencilik İşlemleri"], ["Native DEX (AMM)", "Yerel DEX (AMM)"], ["UNIVA Core Node", "UNIVA Çekirdek Düğümü"], ["Multichain Hub", "Çoklu Zincir Merkezi"], ["Offline Pay Protocol", "Çevrimdışı Ödeme Protokolü"], ["Mystery Protocol", "Gizem Protokolü"], ["Developer API / RPC", "Geliştirici API / RPC"], ["GitHub Repository", "GitHub Deposu"], ["Telegram Mini App Bot", "Telegram Mini Uygulama Botu"], ["JSON-RPC Specs", "JSON-RPC Özellikleri"], ["Sovereign Wallet Vault", "Güvenli Cüzdan Kasası"], ["Secure Wallet Vault", "Güvenli Cüzdan Kasası"], ["UNIVA Çevrimdışı Ödeme Protokolü", "UNIVA Offline Payment Protocol"], ["İnternet olmadan uçak modunda bile cihazlar arası secp256k1 imzalı QR ödeme fişi üretin, doğrulayın ve bağlantı geldiğinde zincire yayınlayın.", "Generate and verify secp256k1-signed offline QR payment vouchers between devices even in airplane mode, and broadcast them to the chain once online."], ["1. Çevrimdışı Ödeme Oluştur (Gönderen)", "1. Create Offline Payment (Sender)"], ["Alıcı Adresi (univa... veya 0x...)", "Recipient Address (univa... or 0x...)"], ["Transfer Tutarı (UNIVA)", "Transfer Amount (UNIVA)"], ["🔐 İmzalı Çevrimdışı QR Oluştur", "🔐 Generate Signed Offline QR"], ["2. Çevrimdışı Ödeme Al ve Ağa Yayınla (Alıcı)", "2. Receive Offline Payment & Broadcast (Receiver)"], ["📷 Kamera ile QR Tara", "📷 Scan QR with Camera"], ["İmzalı Çevrimdışı Ödeme Kodu (UNIVA:OFF:V1:...)", "Signed Offline Payment Code (UNIVA:OFF:V1:...)"], ["QR tarayın veya göndericinin UNIVA:OFF:V1:... kodunu buraya yapıştırın", "Scan QR or paste sender's UNIVA:OFF:V1:... code here"], ["✓ İmzayı Doğrula ve Bekleyenlere Ekle", "✓ Verify Signature & Queue Offline TX"], ["📡 Bekleyen Çevrimdışı İşlemler (0)", "📡 Pending Offline Transactions (0)"], ["🚀 Bağlantı Varsa Yayınla", "🚀 Broadcast When Online"], ["Henüz bekleyen çevrimdışı ödeme yok.", "No pending offline payments yet."], ["Protokol Güvenlik Kuralı", "Protocol Security Rule"], ["KRİTİK AYRIM:", "CRITICAL DISTINCTION:"], ["Çevrimdışı imzalı ödeme fişi özel anahtarınızı asla içermez; yalnızca alıcı cihazın kriptografik olarak doğrulayabileceği imzalı bir işlemdir. İki cihazdan biri internete bağlandığı anda işlem UNIVA Mempool havuzuna gönderilir ve madencilik onayından sonra kalıcı bakiyeye işlenir.", "An offline signed payment voucher never contains your private key; it is purely a signed transaction that the receiver device can cryptographically verify. As soon as either device connects to the internet, it is submitted to the UNIVA Mempool and settled permanently after block confirmation."], ["UNIVA Gizem Protokolü", "UNIVA Mystery Protocol"], ["Her 100.000 blokta havai fişeklerle açılan gizemli bilmece ve 50.00 UNIVA ödül döngüsü.", "A mystery riddle unlocked with fireworks every 100,000 blocks and a 50.00 UNIVA reward cycle."], ["100.000 Blokluk Dönem", "100,000-Block Epoch"], ["Dönem #1 Ödül Geri Sayımı", "Epoch #1 Reward Countdown"], ["Aktif Döngü", "Active Cycle"], ["Hedef Blok:", "Target Block:"], ["Mevcut Yükseklik:", "Current Height:"], ["Kalan Blok:", "Remaining Blocks:"], ["Gizem Ödülü", "Mystery Reward"], ["Doğru cevabı ilk bilen cüzdana Master Hazine'den zincir içi gönderilir", "Sent on-chain from Master Treasury to the first wallet with the right answer"], ["Gizemli Bilmece & Çözüm Konsolu", "Mystery Riddle & Solution Console"], ["🔒 Gizem Kapısı henüz kilitli. Zincir hedef bloğa ulaştığında havai fişeklerle birlikte dönemin gizemli bilmecesi burada açılacak!", "🔒 Mystery Gate is still locked. When the chain reaches the target block, this epoch's riddle will unlock here with fireworks!"], ["Bilmecenin cevabını yazın...", "Enter the riddle answer..."], ["✨ Cevabı Gönder & 50 UNIVA Kazan", "✨ Submit Answer & Win 50 UNIVA"], ["🏆 Gizem Kazananları Onur Listesi", "🏆 Mystery Winners Hall of Fame"], ["Henüz çözülen gizem dönemi yok. İlk kazanan siz olabilirsiniz!", "No solved mystery epochs yet. You could be the first winner!"], ["Çoklu EVM Uyumu ve İlk UNIVA / USDT Likidite Rehberi (AMM)", "Multi-EVM Compatibility & Initial UNIVA / USDT Liquidity Guide (AMM)"], ["🔄 Canlı Ağları Yenile", "🔄 Refresh Live Chains"], ["Çoklu EVM Uyumu (ETH / BNB / Polygon / Base / Arbitrum):", "Multi-EVM Compatibility (ETH / BNB / Polygon / Base / Arbitrum):"], ["UNIVA, 0x... EVM ayna adresleri ve Chain ID: 210001 JSON-RPC ile tüm EVM cüzdanlarına uyumludur.", "UNIVA is compatible with all EVM wallets via 0x... mirror addresses and Chain ID: 210001 JSON-RPC."], ["İlk UNIVA Değeri İçin Hangi Ağda USDT Yatırılmalı?", "Which Network Should USDT Be Deposited On for Initial UNIVA Value?"], ["En düşük işlem ücreti (~$0.05) ve kolay likidite için BNB Smart Chain (BEP-20 USDT — PancakeSwap) veya Base/Arbitrum (ERC-20 USDT) önerilir. Örneğin 10.000 wUNIVA + 1.000 USDT havuzu açıldığında piyasa başlangıç fiyatı otomatik olarak 1 UNIVA = 0.10 USDT olur. (UNIVA içi Native DEX sayfası şu an protokol içi test havuzudur; dış USDT kabulü için BEP-20 Wrapped UNIVA köprüsü gerekir.)", "For the lowest fees (~$0.05) and easy liquidity, BNB Smart Chain (BEP-20 USDT — PancakeSwap) or Base/Arbitrum (ERC-20 USDT) is recommended. For example, opening a 10,000 wUNIVA + 1,000 USDT pool sets the initial market price to 1 UNIVA = 0.10 USDT. (UNIVA's built-in Native DEX is currently an internal test pool; external USDT requires a BEP-20 Wrapped UNIVA bridge.)"], ["Düğüm Bağlantısı Bekleniyor", "Awaiting Node Connection"], ["Yetkili Ana Bilgisayar Düğümü", "Authorized Host Node"], ["Blok Yüksekliği", "Block Height"], ["Ağ Hash Oranı", "Network Hashrate"], ["Canlı SHA-256 Motoru", "Live SHA-256 Engine"], ["Aktif Düğümler", "Active Nodes"], ["İşlemciler", "Transactions"], ["Blok Süresi", "Block Time"], ["60 sn", "60 sec"], ["Ağ Zorluğu", "Network Difficulty"], ["Toplam Arz", "Total Supply"], ["Maksimum Kapasite", "Max Capacity"], ["Mempool ve Onaylandı", "Mempool & Confirmed"], ["Hedef yeniden hedefleme aralığı", "Target retargeting interval"], ["60 blokta bir otomatik kalibrasyon", "Auto-calibrated every 60 blocks"], ["Bugüne kadar üretilen UNIVA", "Total UNIVA mined to date"], ["Matematiksel olarak değiştirilemez", "Mathematically immutable"], ["Ülke & Düğüm Haritası (Port 5050/5051)", "Country & Node Map (Port 5050/5051)"], ["ANA DÜĞÜM", "PRIMARY NODE"], ["AKTİF", "ACTIVE"]];
+["ÖNEMLİ TRANSFER VE CÜZDAN UYARISI / CRITICAL TRANSFER NOTICE", "ÖNEMLİ TRANSFER VE CÜZDAN UYARISI"], ["CRITICAL TRANSFER NOTICE", "ÖNEMLİ TRANSFER VE CÜZDAN UYARISI"], ["UNIVA Cüzdan İçi Transferler:", "UNIVA Internal Wallet Transfers:"], ["UNIVA kendi cüzdan kasası (Wallet Vault) içindeki transferlerde", "For transfers inside the UNIVA Wallet Vault, the"], ["ile başlayan 30 karakterli yerel L1 adresi", "30-character native L1 address"], ["kullanılır.", "is used."], ["⚠️ MetaMask, Trust Wallet, OKX Wallet ve Tüm Web3 Cüzdanları:", "⚠️ MetaMask, Trust Wallet, OKX Wallet & All Web3 Wallets:"], ["Dış Web3 cüzdanlarına gönderim yaparken veya bu cüzdanlardan transfer alırken", "When sending to or receiving from external Web3 wallets, you must use the"], ["mutlaka", "EVM address starting with"], ["ile başlayan EVM Adresi", "0x... EVM Address"], ["kullanılmalıdır!", "without fail!"], ["⛽ Gaz (Ağ) Ücreti Nereye Gider?:", "⛽ Where Does the Gas (Network) Fee Go?:"], ["Ağ üzerindeki her transferden kesilen küçük gaz ücreti aracıya gitmez; doğrudan o bloğu doğrulayıp üreten", "The small gas fee deducted from each transfer does not go to any middleman; it is added directly to the"], ["madencinin blok ödülüne", "miner's block reward"], ["eklenir.", "for validating and sealing that block."], ["UNIVA Block Explorer — Instant On-Chain Search", "UNIVA Blok Gezgini — Anlık Zincir Üzeri Arama"], ["Block · Transaction (0x...) · Address (univa... / 0x...)", "Blok · İşlem (0x...) · Adres (univa... / 0x...)"], ["Enter Block Height (e.g. 62), TX Hash (0x...), or Wallet Address (univa... / 0x...)...", "Blok numarası (ör. 62), İşlem Hash (0x...) veya Cüzdan Adresi (univa... / 0x...) yazın..."], ["Search Explorer", "Gezginde Ara"], ["Latest On-Chain Transactions (Transfers & Block Rewards)", "Son Zincir İçi İşlemler (Transferler & Blok Ödülleri)"], ["🔄 Refresh Transactions", "🔄 İşlemleri Yenile"], ["Transaction ID (TX Hash)", "İşlem ID (TX Hash)"], ["Type", "Tür"], ["Sender", "Gönderen"], ["Recipient", "Alıcı"], ["Amount", "Miktar"], ["Block", "Blok"], ["Loading recent transactions...", "Son işlemler yükleniyor..."], ["Blok Ödülü", "Block Reward"], ["Henüz işlem kaydı bulunamadı.", "No transaction records found yet."], ["Miner Leaderboard & Blocks Mined per Address", "Madenci Sıralaması & Adres Başına Bulunan Bloklar"], ["🔄 Refresh Miners", "🔄 Madencileri Yenile"], ["Miner Address", "Madenci Adresi"], ["Node Type", "Düğüm Türü"], ["Blocks Mined", "Bulunan Blok"], ["Confirmed Balance", "Onaylı Bakiye"], ["Loading miner stats...", "Madenci istatistikleri yükleniyor..."], ["100.0 UNIVA (PC) / 10.0 UNIVA (Mobile)", "100.0 UNIVA (PC) / 10.0 UNIVA (Mobil)"], ["📱 Mobile", "📱 Mobil"], ["Ecosystem", "Ekosistem"], ["Technology", "Teknoloji"], ["Community & Code", "Topluluk ve Kod"], ["Operations Dashboard", "Operasyon Kontrol Paneli"], ["Block Explorer", "Blok Gezgini"], ["Network Center", "Ağ Merkezi"], ["Mining Operations", "Madencilik İşlemleri"], ["Native DEX (AMM)", "Yerel DEX (AMM)"], ["UNIVA Core Node", "UNIVA Çekirdek Düğümü"], ["Multichain Hub", "Çoklu Zincir Merkezi"], ["Offline Pay Protocol", "Çevrimdışı Ödeme Protokolü"], ["Mystery Protocol", "Gizem Protokolü"], ["Developer API / RPC", "Geliştirici API / RPC"], ["GitHub Repository", "GitHub Deposu"], ["Telegram Mini App Bot", "Telegram Mini Uygulama Botu"], ["JSON-RPC Specs", "JSON-RPC Özellikleri"], ["Sovereign Wallet Vault", "Güvenli Cüzdan Kasası"], ["Secure Wallet Vault", "Güvenli Cüzdan Kasası"], ["UNIVA Çevrimdışı Ödeme Protokolü", "UNIVA Offline Payment Protocol"], ["İnternet olmadan uçak modunda bile cihazlar arası secp256k1 imzalı QR ödeme fişi üretin, doğrulayın ve bağlantı geldiğinde zincire yayınlayın.", "Generate and verify secp256k1-signed offline QR payment vouchers between devices even in airplane mode, and broadcast them to the chain once online."], ["1. Çevrimdışı Ödeme Oluştur (Gönderen)", "1. Create Offline Payment (Sender)"], ["Alıcı Adresi (univa... veya 0x...)", "Recipient Address (univa... or 0x...)"], ["Transfer Tutarı (UNIVA)", "Transfer Amount (UNIVA)"], ["🔐 İmzalı Çevrimdışı QR Oluştur", "🔐 Generate Signed Offline QR"], ["2. Çevrimdışı Ödeme Al ve Ağa Yayınla (Alıcı)", "2. Receive Offline Payment & Broadcast (Receiver)"], ["📷 Kamera ile QR Tara", "📷 Scan QR with Camera"], ["İmzalı Çevrimdışı Ödeme Kodu (UNIVA:OFF:V1:...)", "Signed Offline Payment Code (UNIVA:OFF:V1:...)"], ["QR tarayın veya göndericinin UNIVA:OFF:V1:... kodunu buraya yapıştırın", "Scan QR or paste sender's UNIVA:OFF:V1:... code here"], ["✓ İmzayı Doğrula ve Bekleyenlere Ekle", "✓ Verify Signature & Queue Offline TX"], ["📡 Bekleyen Çevrimdışı İşlemler (0)", "📡 Pending Offline Transactions (0)"], ["🚀 Bağlantı Varsa Yayınla", "🚀 Broadcast When Online"], ["Henüz bekleyen çevrimdışı ödeme yok.", "No pending offline payments yet."], ["Protokol Güvenlik Kuralı", "Protocol Security Rule"], ["KRİTİK AYRIM:", "CRITICAL DISTINCTION:"], ["Çevrimdışı imzalı ödeme fişi özel anahtarınızı asla içermez; yalnızca alıcı cihazın kriptografik olarak doğrulayabileceği imzalı bir işlemdir. İki cihazdan biri internete bağlandığı anda işlem UNIVA Mempool havuzuna gönderilir ve madencilik onayından sonra kalıcı bakiyeye işlenir.", "An offline signed payment voucher never contains your private key; it is purely a signed transaction that the receiver device can cryptographically verify. As soon as either device connects to the internet, it is submitted to the UNIVA Mempool and settled permanently after block confirmation."], ["UNIVA Gizem Protokolü", "UNIVA Mystery Protocol"], ["Her 100.000 blokta havai fişeklerle açılan gizemli bilmece ve 50.00 UNIVA ödül döngüsü.", "A mystery riddle unlocked with fireworks every 100,000 blocks and a 50.00 UNIVA reward cycle."], ["100.000 Blokluk Dönem", "100,000-Block Epoch"], ["Dönem #1 Ödül Geri Sayımı", "Epoch #1 Reward Countdown"], ["Aktif Döngü", "Active Cycle"], ["Hedef Blok:", "Target Block:"], ["Mevcut Yükseklik:", "Current Height:"], ["Kalan Blok:", "Remaining Blocks:"], ["Gizem Ödülü", "Mystery Reward"], ["Doğru cevabı ilk bilen cüzdana Master Hazine'den zincir içi gönderilir", "Sent on-chain from Master Treasury to the first wallet with the right answer"], ["Gizemli Bilmece & Çözüm Konsolu", "Mystery Riddle & Solution Console"], ["🔒 Gizem Kapısı henüz kilitli. Zincir hedef bloğa ulaştığında havai fişeklerle birlikte dönemin gizemli bilmecesi burada açılacak!", "🔒 Mystery Gate is still locked. When the chain reaches the target block, this epoch's riddle will unlock here with fireworks!"], ["Bilmecenin cevabını yazın...", "Enter the riddle answer..."], ["✨ Cevabı Gönder & 50 UNIVA Kazan", "✨ Submit Answer & Win 50 UNIVA"], ["🏆 Gizem Kazananları Onur Listesi", "🏆 Mystery Winners Hall of Fame"], ["Henüz çözülen gizem dönemi yok. İlk kazanan siz olabilirsiniz!", "No solved mystery epochs yet. You could be the first winner!"], ["Çoklu EVM Uyumu ve İlk UNIVA / USDT Likidite Rehberi (AMM)", "Multi-EVM Compatibility & Initial UNIVA / USDT Liquidity Guide (AMM)"], ["🔄 Canlı Ağları Yenile", "🔄 Refresh Live Chains"], ["Çoklu EVM Uyumu (ETH / BNB / Polygon / Base / Arbitrum):", "Multi-EVM Compatibility (ETH / BNB / Polygon / Base / Arbitrum):"], ["UNIVA, 0x... EVM ayna adresleri ve Chain ID: 210001 JSON-RPC ile tüm EVM cüzdanlarına uyumludur.", "UNIVA is compatible with all EVM wallets via 0x... mirror addresses and Chain ID: 210001 JSON-RPC."], ["İlk UNIVA Değeri İçin Hangi Ağda USDT Yatırılmalı?", "Which Network Should USDT Be Deposited On for Initial UNIVA Value?"], ["En düşük işlem ücreti (~$0.05) ve kolay likidite için BNB Smart Chain (BEP-20 USDT — PancakeSwap) veya Base/Arbitrum (ERC-20 USDT) önerilir. Örneğin 10.000 wUNIVA + 1.000 USDT havuzu açıldığında piyasa başlangıç fiyatı otomatik olarak 1 UNIVA = 0.10 USDT olur. (UNIVA içi Native DEX sayfası şu an protokol içi test havuzudur; dış USDT kabulü için BEP-20 Wrapped UNIVA köprüsü gerekir.)", "For the lowest fees (~$0.05) and easy liquidity, BNB Smart Chain (BEP-20 USDT — PancakeSwap) or Base/Arbitrum (ERC-20 USDT) is recommended. For example, opening a 10,000 wUNIVA + 1,000 USDT pool sets the initial market price to 1 UNIVA = 0.10 USDT. (UNIVA's built-in Native DEX is currently an internal test pool; external USDT requires a BEP-20 Wrapped UNIVA bridge.)"], ["Düğüm Bağlantısı Bekleniyor", "Awaiting Node Connection"], ["Yetkili Ana Bilgisayar Düğümü", "Authorized Host Node"], ["Blok Yüksekliği", "Block Height"], ["Ağ Hash Oranı", "Network Hashrate"], ["Canlı SHA-256 Motoru", "Live SHA-256 Engine"], ["Aktif Düğümler", "Active Nodes"], ["İşlemciler", "Transactions"], ["Blok Süresi", "Block Time"], ["60 sn", "60 sec"], ["Ağ Zorluğu", "Network Difficulty"], ["Toplam Arz", "Total Supply"], ["Maksimum Kapasite", "Max Capacity"], ["Mempool ve Onaylandı", "Mempool & Confirmed"], ["Hedef yeniden hedefleme aralığı", "Target retargeting interval"], ["60 blokta bir otomatik kalibrasyon", "Auto-calibrated every 60 blocks"], ["Bugüne kadar üretilen UNIVA", "Total UNIVA mined to date"], ["Matematiksel olarak değiştirilemez", "Mathematically immutable"], ["Ülke & Düğüm Haritası (Port 5050/5051)", "Country & Node Map (Port 5050/5051)"], ["ANA DÜĞÜM", "PRIMARY NODE"], ["AKTİF", "ACTIVE"], ["Hızlı Transfer (ECDSA İmzalı)", "Quick Transfer (ECDSA Signed)"], ["Alıcı Adresi", "Recipient Address"], ["Miktar (UNIVA)", "Amount (UNIVA)"], ["Memo / Açıklama (Opsiyonel)", "Memo / Note (Optional)"], ["İmzala ve Ağda Yayınla", "Sign & Broadcast Transaction"], ["Cüzdan Bakiyesi (Canlı L1)", "Wallet Balance (Live L1)"], ["Gerçek USDT Bakiyesi", "Real USDT Balance"], ["Fiyat Henüz Belirlenmedi", "Price Not Set Yet"], ["🏛️ UNIVA Nedir?", "🏛️ What is UNIVA?"], ["🎯 Biz Kimiz?", "🎯 Who Are We?"], ["🛡️ Hizmet & Güvenlik", "🛡️ Service & Security"], ["🌐 Web3 & Topluluk", "🌐 Web3 & Community"], ["Web3 Cüzdan Bağla & UNIVA Ağını Otomatik Ekle:", "Connect Web3 Wallet & Auto-Add UNIVA Network:"], ["Kontrol Paneli", "Dashboard"], ["Genel Bakış", "Overview"], ["Blok Gezgini", "Explorer"], ["Ağ Merkezi & RPC", "Network & RPC"], ["Geliştirici Portalı", "Developer"], ["Cüzdan & QR", "Wallet & QR"], ["60 sn", "3 sn"]];
     const UNIVA_EN_TO_TR = { ...UNIVA_TR_MAP };
     const UNIVA_TR_TO_EN = {};
     for (const [enStr, trStr] of Object.entries(UNIVA_TR_MAP)) {

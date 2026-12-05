@@ -7,28 +7,52 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: radial-gradient(circle at top, #12213f 0%, #070d1a 75%);
       color: #f8fafc;
       min-height: 100vh;
-      padding: 16px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
-    .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+    }
+    .nav-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-pill:active { transform: scale(0.96); }
     .card {
       background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 16px;
-      padding: 16px;
+      padding: 14px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      width: 100%;
+      overflow: hidden;
     }
-    .header { display: flex; justify-content: space-between; align-items: center; }
-    .title { font-size: 1.05rem; font-weight: 800; color: #fde047; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .title { font-size: 0.98rem; font-weight: 800; color: #fde047; }
     .pill {
-      font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 99px;
+      font-size: 0.7rem; font-weight: 800; padding: 4px 10px; border-radius: 99px;
       background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
     }
     .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; text-align: center; }
@@ -72,6 +96,11 @@
 </head>
 <body>
   <div class="wrap">
+    <div class="topbar">
+      <button type="button" class="nav-pill" onclick="goBackApp()">← Geri</button>
+      <span style="font-size:0.74rem;color:#94a3b8;font-weight:700;" id="conn-badge">Bağlanıyor...</span>
+      <button type="button" class="nav-pill" onclick="manualRefresh()">🔄 Yenile</button>
+    </div>
     <div class="card">
       <div class="header">
         <div class="title">⚡ UNIVA PoA Seal Arena</div>
@@ -101,7 +130,7 @@
         <div class="zone"></div>
         <div class="cursor" id="seal-cursor"></div>
       </div>
-      <button class="btn btn-gold" onclick="triggerSeal()">⚡ BLOĞU MÜHÜRLE</button>
+      <button class="btn btn-gold" onpointerdown="triggerSeal()">⚡ BLOĞU MÜHÜRLE</button>
       <div id="feedback">Hazır! Her doğru mühürleme 10–100 puan kazandırır.</div>
     </div>
 
@@ -145,12 +174,29 @@
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
     const params = new URLSearchParams(window.location.search);
-    const NODE_URL = (params.get('node') || localStorage.getItem('univa_node_url') || window.location.origin).replace(/\/+$/, '');
+    const IS_LOCALHOST = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    let NODE_URL = (params.get('node') || localStorage.getItem('univa_node_url') || (IS_LOCALHOST ? window.location.origin : '')).replace(/\/+$/, '');
+    if (!NODE_URL) NODE_URL = window.location.origin;
     const initData = tg ? (tg.initData || '') : '';
     const demoId = localStorage.getItem('univa_game_demo_id') || ('player_' + Math.random().toString(36).slice(2, 8));
     localStorage.setItem('univa_game_demo_id', demoId);
     const savedAddr = localStorage.getItem('univa_public_addr') || '';
     if (savedAddr) document.getElementById('claim-addr').value = savedAddr;
+
+    function goBackApp() {
+      if (tg && typeof tg.close === 'function' && window.history.length <= 1) {
+        tg.close();
+        return;
+      }
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = '/';
+    }
+
+    async function manualRefresh() {
+      const b = document.getElementById('conn-badge');
+      if (b) b.textContent = 'Yenileniyor...';
+      await refreshState();
+    }
 
     // Animated cursor
     let pos = 0, dir = 1;
@@ -167,8 +213,13 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ init_data: initData, demo_id: demoId, ...body })
       });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.detail || d.error || 'Hata');
+      let d = null;
+      try {
+        d = await r.json();
+      } catch (_) {
+        throw new Error('Düğüm yanıt vermedi (Node / Tünel bağlantısını kontrol edin)');
+      }
+      if (!r.ok) throw new Error((d && (d.detail || d.error)) || 'Hata');
       return d;
     }
 
@@ -197,10 +248,13 @@
     }
 
     async function refreshState() {
+      const b = document.getElementById('conn-badge');
       try {
         const data = await postApi('/api/v1/game/state', {});
         renderState(data);
+        if (b) { b.textContent = '● Çevrimiçi'; b.style.color = '#34d399'; }
       } catch (e) {
+        if (b) { b.textContent = '● Çevrimdışı'; b.style.color = '#f87171'; }
         document.getElementById('leaderboard-list').textContent = 'Bağlantı bekleniyor: ' + e.message;
       }
     }
@@ -232,9 +286,17 @@
     function copyRefLink() {
       const box = document.getElementById('ref-link-box');
       if (!box || !box.value) return;
-      navigator.clipboard.writeText(box.value).then(() => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(box.value).then(() => {
+          document.getElementById('feedback').textContent = '🤝 Davet linkin panoya kopyalandı!';
+        }).catch(() => {
+          box.select(); document.execCommand('copy');
+          document.getElementById('feedback').textContent = '🤝 Davet linkin panoya kopyalandı!';
+        });
+      } else {
+        box.select(); document.execCommand('copy');
         document.getElementById('feedback').textContent = '🤝 Davet linkin panoya kopyalandı!';
-      });
+      }
     }
 
     async function claimRewards() {
