@@ -939,7 +939,7 @@ def _node_auto_miner_loop() -> None:
                             MINER_DAEMON_STATE["last_mined_at"] = time.time()
         except Exception as exc:
             print(f"[POA-SEALER] Hata: {exc}")
-        time.sleep(2.0)
+        time.sleep(1.0)
 
 
 @app.on_event("startup")
