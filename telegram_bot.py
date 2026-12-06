@@ -5,14 +5,16 @@ Python 3.14+ tam uyumlu, sifir harici kutuphane bagimliligi.
 Telegram WebApp Mini App + /start komutu ve buton yonetimi.
 """
 
+import os
 import urllib.request
 import json
 import time
 import sys
 
-BOT_TOKEN = "9078631819:AAFc2foI-f1EP4t3Gov07qmrVwEbOUpy0zA"
-WEBAPP_URL = "https://univa-network-l1.vercel.app"
+BOT_TOKEN = os.environ.get("UNIVA_TG_BOT_TOKEN", "9078631819:AAFc2foI-f1EP4t3Gov07qmrVwEbOUpy0zA")
+WEBAPP_URL = os.environ.get("UNIVA_WEBAPP_URL", "https://univa-network-l1.vercel.app")
 API_BASE = f"https://api.telegram.org/bot{BOT_TOKEN}"
+_DIRECT_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 def api_call(method, payload=None):
     url = f"{API_BASE}/{method}"
@@ -20,7 +22,7 @@ def api_call(method, payload=None):
     data = json.dumps(payload).encode("utf-8") if payload else None
     req = urllib.request.Request(url, data=data, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with _DIRECT_OPENER.open(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except Exception as e:
         print(f"[BOT API ERROR] {method}: {e}", file=sys.stderr)
