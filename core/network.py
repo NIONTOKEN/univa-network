@@ -163,7 +163,21 @@ async def add_pna_and_security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers["Access-Control-Allow-Private-Network"] = "true"
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    if request.url.path.endswith("/game.html"):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self' https:; script-src 'self' 'unsafe-inline' https://telegram.org; "
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; "
+            "connect-src 'self' https: http://127.0.0.1:5050 http://localhost:5050; "
+            "object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
+        )
+    else:
+        response.headers["X-Frame-Options"] = "SAMEORIGIN"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self' https:; script-src 'self' 'unsafe-inline' https://telegram.org; "
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; "
+            "connect-src 'self' https: http://127.0.0.1:5050 http://localhost:5050 ws: wss:; "
+            "object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+        )
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
@@ -825,6 +839,11 @@ async def submit_transaction(request: Request):
     if not isinstance(tx, dict):
         raise HTTPException(400, "Gecersiz islem verisi")
 
+    if len(blockchain.pending_transactions) >= 2000:
+        raise HTTPException(429, "Mempool kapasitesi dolu; kisa sure sonra tekrar deneyin.")
+    if "memo" in tx and tx["memo"] is not None:
+        tx["memo"] = str(tx["memo"]).strip()[:160]
+
     # P0 Guvenlik Politikasi: Ozel anahtar sunucuya gonderilemez; imza istemcide uretilir
     priv_key = (tx.get("private_key") or data.get("private_key") or "").strip()
     if priv_key:
@@ -901,8 +920,35 @@ def get_miner_daemon_status():
     }
 
 
+def _is_authorized_admin_request(request: Request) -> bool:
+    """Allow local direct loopback or valid HMAC master session token."""
+    direct_ip = request.client.host if request.client else ""
+    has_proxy = bool(request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for"))
+    if direct_ip in ("127.0.0.1", "::1", "localhost") and not has_proxy:
+        return True
+    tok = (request.headers.get("x-univa-session") or "").strip()
+    if "." in tok:
+        try:
+            ts_str, sig_hex = tok.split(".", 1)
+            ts_val = int(ts_str)
+            if abs(time.time() - ts_val) <= 86400:
+                master_addr = _resolve_default_miner_address()
+                expected = hmac.new(
+                    _MASTER_SESSION_SECRET,
+                    f"MASTER|{master_addr}|{ts_str}".encode("utf-8"),
+                    hashlib.sha256,
+                ).hexdigest()
+                if hmac.compare_digest(sig_hex, expected):
+                    return True
+        except Exception:
+            pass
+    return False
+
+
 @app.post("/api/v1/miner/daemon")
-def update_miner_daemon(req: MinerDaemonUpdateRequest):
+def update_miner_daemon(req: MinerDaemonUpdateRequest, request: Request):
+    if not _is_authorized_admin_request(request):
+        raise HTTPException(403, "Yalnizca yetkili yerel dugum veya Master Admin yonetebilir.")
     from core.wallet import validate_address
     if req.miner_address is not None:
         addr = req.miner_address.strip()
@@ -2350,11 +2396,12 @@ def _resolve_game_player(request: Request, init_data: str = "", demo_id: str = "
         uid = str(tg_user.get("id", "tg_user"))
         uname = tg_user.get("username") or tg_user.get("first_name") or f"TG-{uid[-4:]}"
         return uid, uname
-    direct_ip = request.client.host if request.client else ""
-    has_proxy = bool(request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for"))
-    if (direct_ip in ("127.0.0.1", "::1", "localhost")) and not has_proxy:
-        did = (demo_id or "local_player").strip()[:32]
-        return f"local:{did}", did
+    if os.environ.get("UNIVA_PROD") != "1":
+        direct_ip = request.client.host if request.client else ""
+        has_proxy = bool(request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for"))
+        if (direct_ip in ("127.0.0.1", "::1", "localhost")) and not has_proxy:
+            did = (demo_id or "local_player").strip()[:32]
+            return f"local:{did}", did
     raise HTTPException(401, "Bu oyun yalnizca Telegram Mini App uzerinden dogrulanmis oturumla oynanabilir.")
 
 

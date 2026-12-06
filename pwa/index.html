@@ -4367,7 +4367,11 @@ Block Explorer: https://univa-network-l1.vercel.app
       walletEvm = '';
       walletPrivKey = '';
       walletMnemonic = '';
-      try { sessionStorage.removeItem('univa_active_session_kp'); } catch (_) {}
+      try {
+        sessionStorage.removeItem('univa_active_session_kp');
+        sessionStorage.removeItem('univa_active_session_enc');
+        if (window.name && window.name.startsWith('UNIVA_SESS:')) window.name = '';
+      } catch (_) {}
       const userPill = document.getElementById('header-user-pill');
       if (userPill) userPill.style.display = 'none';
       setVaultAuthMode('login');
@@ -4385,11 +4389,13 @@ Block Explorer: https://univa-network-l1.vercel.app
     }
 
 
-    function initWalletSecurity() {
+    async function initWalletSecurity() {
       try {
-        const cachedSession = sessionStorage.getItem('univa_active_session_kp');
-        if (cachedSession) {
-          const kp = JSON.parse(cachedSession);
+        sessionStorage.removeItem('univa_active_session_kp');
+        const encRaw = sessionStorage.getItem('univa_active_session_enc');
+        const sessSecret = (window.name && window.name.startsWith('UNIVA_SESS:')) ? window.name.slice(11) : '';
+        if (encRaw && sessSecret) {
+          const kp = JSON.parse(await decryptSecret(JSON.parse(encRaw), sessSecret));
           if (kp && kp.address && kp.private_key) {
             activateWallet(kp);
             initUniversalTooltips();
@@ -4590,7 +4596,17 @@ Block Explorer: https://univa-network-l1.vercel.app
       walletMnemonic = kp.mnemonic || '';
       localStorage.setItem('univa_public_addr', walletAddr);
       localStorage.setItem('univa_public_evm', walletEvm);
-      try { sessionStorage.setItem('univa_active_session_kp', JSON.stringify(kp)); } catch (_) {}
+      (async () => {
+        try {
+          sessionStorage.removeItem('univa_active_session_kp');
+          const rnd = new Uint8Array(32);
+          crypto.getRandomValues(rnd);
+          const sessSecret = Array.from(rnd).map(b => b.toString(16).padStart(2, '0')).join('');
+          window.name = 'UNIVA_SESS:' + sessSecret;
+          const enc = await encryptSecret(JSON.stringify(kp), sessSecret);
+          sessionStorage.setItem('univa_active_session_enc', JSON.stringify(enc));
+        } catch (_) {}
+      })();
 
       const userPill = document.getElementById('header-user-pill');
       const userTxt = document.getElementById('header-user-text');
@@ -5071,7 +5087,10 @@ Block Explorer: https://univa-network-l1.vercel.app
     }
     async function signSecp256k1Offline(privHex, msg) {
       const d = BigInt('0x' + privHex);
-      const { sha256Hex, z } = await univaDigestSha1OfSha256(msg);
+      const enc = new TextEncoder().encode(msg);
+      const s256 = await crypto.subtle.digest('SHA-256', enc);
+      const sha256Hex = Array.from(new Uint8Array(s256)).map(b => b.toString(16).padStart(2, '0')).join('');
+      const z = BigInt('0x' + sha256Hex);
       while (true) {
         const kb = new Uint8Array(32);
         crypto.getRandomValues(kb);

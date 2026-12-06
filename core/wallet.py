@@ -327,9 +327,9 @@ class UnivaWallet:
     def sign(self, message: str) -> str:
         msg_bytes = hashlib.sha256(message.encode()).digest()
         if ECDSA_AVAILABLE:
-            raw = self._sk.sign_deterministic(msg_bytes)
+            raw = self._sk.sign_digest_deterministic(msg_bytes, hashfunc=hashlib.sha256)
             return self._normalize_low_s(raw)
-        der = self._crypto_sk.sign(msg_bytes, ec.ECDSA(hashes.SHA1()))
+        der = self._crypto_sk.sign(msg_bytes, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
         r, s = utils.decode_dss_signature(der)
         return self._normalize_low_s(r.to_bytes(32, "big") + s.to_bytes(32, "big"))
 
@@ -347,9 +347,10 @@ class UnivaWallet:
             if ECDSA_AVAILABLE:
                 vk = VerifyingKey.from_string(bytes.fromhex(public_key_hex), curve=SECP256k1)
                 try:
-                    return vk.verify(sig, msg_b)
-                except Exception:
                     return vk.verify_digest(sig, msg_b)
+                except Exception:
+                    # Legacy SHA-1(SHA-256) compatibility for historical blocks
+                    return vk.verify(sig, msg_b)
             if CRYPTOGRAPHY_FALLBACK:
                 pub = bytes.fromhex(public_key_hex)
                 if len(pub) != 64:
@@ -357,12 +358,102 @@ class UnivaWallet:
                 vk = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256K1(), b"\x04" + pub)
                 der = utils.encode_dss_signature(r, s)
                 try:
-                    vk.verify(der, msg_b, ec.ECDSA(hashes.SHA1()))
-                    return True
-                except Exception:
                     vk.verify(der, msg_b, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
                     return True
+                except Exception:
+                    vk.verify(der, msg_b, ec.ECDSA(hashes.SHA1()))
+                    return True
             return False
+        except Exception:
+            return False
+
+
+class UnivaPQShield:
+    """
+    Post-Quantum Hash-Based Hybrid Signature (Winternitz WOTS-16 / SHA-512).
+    Immune to Shor's quantum algorithm (relies strictly on cryptographic hash preimage resistance).
+    Message digest: 256-bit -> 64 nibbles + 3 checksum nibbles = 67 chains of length 15.
+    """
+    W = 16
+    MSG_CHAINS = 64
+    CSUM_CHAINS = 3
+    TOTAL_CHAINS = 67
+
+    @staticmethod
+    def _h(data: bytes) -> bytes:
+        return hashlib.sha512(data).digest()[:32]
+
+    @classmethod
+    def _chain(cls, val: bytes, start: int, steps: int, pub_seed: bytes, chain_idx: int) -> bytes:
+        cur = val
+        for step in range(start, start + steps):
+            cur = cls._h(b"UNIVA_PQ_WOTS:" + pub_seed + chain_idx.to_bytes(2, "big") + step.to_bytes(1, "big") + cur)
+        return cur
+
+    @classmethod
+    def _digest_nibbles(cls, message: str) -> list:
+        d = hashlib.sha256(message.encode("utf-8")).digest()
+        nibbles = []
+        for b in d:
+            nibbles.append((b >> 4) & 0x0F)
+            nibbles.append(b & 0x0F)
+        csum = sum((cls.W - 1) - x for x in nibbles)
+        c_nibs = [(csum >> 8) & 0x0F, (csum >> 4) & 0x0F, csum & 0x0F]
+        return nibbles + c_nibs
+
+    @classmethod
+    def derive_keypair(cls, private_key_hex: str, index: int = 0) -> dict:
+        sk_seed = hashlib.sha512(
+            b"UNIVA_PQ_SK:" + bytes.fromhex(private_key_hex) + index.to_bytes(4, "big")
+        ).digest()[:32]
+        pub_seed = hashlib.sha256(b"UNIVA_PQ_PUBSEED:" + sk_seed).digest()[:16]
+        pk_parts = []
+        for i in range(cls.TOTAL_CHAINS):
+            sk_i = cls._h(b"UNIVA_PQ_LEAF:" + sk_seed + i.to_bytes(2, "big"))
+            pk_parts.append(cls._chain(sk_i, 0, cls.W - 1, pub_seed, i))
+        pq_root = hashlib.sha512(b"UNIVA_PQ_ROOT:" + pub_seed + b"".join(pk_parts)).hexdigest()
+        return {"pq_public_key": pub_seed.hex() + pq_root, "index": index}
+
+    @classmethod
+    def sign(cls, private_key_hex: str, message: str, index: int = 0) -> dict:
+        sk_seed = hashlib.sha512(
+            b"UNIVA_PQ_SK:" + bytes.fromhex(private_key_hex) + index.to_bytes(4, "big")
+        ).digest()[:32]
+        pub_seed = hashlib.sha256(b"UNIVA_PQ_PUBSEED:" + sk_seed).digest()[:16]
+        nibs = cls._digest_nibbles(message)
+        sig_parts = []
+        pk_parts = []
+        for i, n in enumerate(nibs):
+            sk_i = cls._h(b"UNIVA_PQ_LEAF:" + sk_seed + i.to_bytes(2, "big"))
+            sig_i = cls._chain(sk_i, 0, n, pub_seed, i)
+            sig_parts.append(sig_i)
+            pk_parts.append(cls._chain(sig_i, n, (cls.W - 1) - n, pub_seed, i))
+        pq_root = hashlib.sha512(b"UNIVA_PQ_ROOT:" + pub_seed + b"".join(pk_parts)).hexdigest()
+        return {
+            "pq_public_key": pub_seed.hex() + pq_root,
+            "pq_signature": b"".join(sig_parts).hex(),
+        }
+
+    @classmethod
+    def verify(cls, pq_public_key_hex: str, message: str, pq_signature_hex: str) -> bool:
+        try:
+            if not pq_public_key_hex or not pq_signature_hex:
+                return False
+            # pub_seed (16 bytes = 32 hex) + sha512 root (64 bytes = 128 hex) = 160 hex
+            if len(pq_public_key_hex) != 160:
+                return False
+            sig_bytes = bytes.fromhex(pq_signature_hex)
+            if len(sig_bytes) != cls.TOTAL_CHAINS * 32:
+                return False
+            pub_seed = bytes.fromhex(pq_public_key_hex[:32])
+            expected_root = pq_public_key_hex[32:].lower()
+            nibs = cls._digest_nibbles(message)
+            pk_parts = []
+            for i, n in enumerate(nibs):
+                sig_i = sig_bytes[i * 32:(i + 1) * 32]
+                pk_parts.append(cls._chain(sig_i, n, (cls.W - 1) - n, pub_seed, i))
+            calc_root = hashlib.sha512(b"UNIVA_PQ_ROOT:" + pub_seed + b"".join(pk_parts)).hexdigest().lower()
+            return hmac.compare_digest(calc_root, expected_root)
         except Exception:
             return False
 

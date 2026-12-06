@@ -289,3 +289,64 @@ def test_v5_evm_rlp_send_raw_transaction():
         assert len(tok_data["categories"]) in (3, 9)
     finally:
         net.blockchain = orig_bc
+
+
+def test_v5_pure_sha256_signing_and_legacy_compat():
+    import hashlib
+    import ecdsa
+    w = UnivaWallet()
+    msg = "UNIVA_PURE_SHA256_TEST"
+    sig_sha256 = w.sign(msg)
+    assert UnivaWallet.verify_signature(w.public_key, msg, sig_sha256)
+
+    # Ensure pure SHA-256 digest verifies directly without SHA-1
+    sk = ecdsa.SigningKey.from_string(bytes.fromhex(w.private_key), curve=ecdsa.SECP256k1)
+    vk = sk.get_verifying_key()
+    assert vk.verify_digest(bytes.fromhex(sig_sha256), hashlib.sha256(msg.encode()).digest())
+
+    # Legacy SHA-1(SHA-256) signature still verifies for historical blocks
+    legacy_sig = sk.sign_deterministic(hashlib.sha256(msg.encode()).digest()).hex()
+    assert UnivaWallet.verify_signature(w.public_key, msg, legacy_sig)
+
+
+def test_v5_post_quantum_wots_hybrid_shield():
+    from core.wallet import UnivaPQShield
+    from core.transaction import build_transfer_tx, canonical_tx_message, verify_transaction
+
+    sender = UnivaWallet()
+    recv = UnivaWallet()
+    tx = build_transfer_tx(sender, recv.address, 10.0, nonce=0)
+    canon = canonical_tx_message(tx)
+
+    pq_sig_bundle = UnivaPQShield.sign(sender.private_key, canon, index=0)
+    tx["pq_public_key"] = pq_sig_bundle["pq_public_key"]
+    tx["pq_signature"] = pq_sig_bundle["pq_signature"]
+    assert verify_transaction(tx) is True
+
+    # Tampered PQ signature MUST be rejected
+    tampered = dict(tx)
+    tampered["pq_signature"] = ("00" * 64) + tx["pq_signature"][128:]
+    assert verify_transaction(tampered) is False
+
+    # Wrong PQ public key MUST be rejected
+    other = UnivaWallet()
+    wrong_pk = dict(tx)
+    wrong_pk["pq_public_key"] = UnivaPQShield.derive_keypair(other.private_key, index=0)["pq_public_key"]
+    assert verify_transaction(wrong_pk) is False
+
+
+def test_v5_security_headers_and_admin_auth():
+    client = TestClient(net.app)
+    r = client.get("/stats")
+    assert r.status_code == 200
+    assert r.headers.get("x-content-type-options") == "nosniff"
+    assert "default-src" in (r.headers.get("content-security-policy") or "")
+    assert r.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
+
+    # Proxied unauthenticated admin call must be rejected with 403
+    r_unauth = client.post(
+        "/api/v1/miner/daemon",
+        json={"enabled": False},
+        headers={"x-forwarded-for": "8.8.8.8"},
+    )
+    assert r_unauth.status_code == 403

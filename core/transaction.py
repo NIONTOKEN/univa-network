@@ -605,6 +605,17 @@ def verify_transaction(tx: dict, network: str = "mainnet") -> bool:
         tx_digest = hashlib.sha256(msg.encode("utf-8")).hexdigest()
         if tx["tx_id"] != tx_digest:
             return False
-        return UnivaWallet.verify_signature(tx["public_key"], msg, tx["signature"])
+        if not UnivaWallet.verify_signature(tx["public_key"], msg, tx["signature"]):
+            return False
+        # Post-Quantum Hybrid Verification (when PQ fields are attached)
+        if tx.get("pq_public_key") or tx.get("pq_signature"):
+            from core.wallet import UnivaPQShield
+            if not UnivaPQShield.verify(
+                str(tx.get("pq_public_key") or ""),
+                msg,
+                str(tx.get("pq_signature") or ""),
+            ):
+                return False
+        return True
     except Exception:
         return False
