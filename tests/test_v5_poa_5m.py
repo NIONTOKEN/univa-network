@@ -364,13 +364,28 @@ def test_v5_security_headers_and_admin_auth():
 
 
 def test_v5_stats_after_new_block_cache_hit():
+    import hashlib
+    from core.transaction import canonical_tx_message
+    from core.blockchain import calculate_merkle_root
     orig_bc = net.blockchain
     try:
         bc = Blockchain(auto_load_path=None, network="mainnet")
         bc.authority_pubkeys = set()
+        sender = UnivaWallet()
+        recv = UnivaWallet()
+        bc.chain[0].transactions = [{
+            "type": "genesis", "to": sender.address, "amount": 100.0, "timestamp": bc.chain[0].timestamp
+        }]
+        bc.chain[0].merkle_root = calculate_merkle_root(bc.chain[0].transactions)
+        bc.chain[0].hash = bc.chain[0].calculate_hash()
         net.blockchain = bc
         client = TestClient(net.app)
         assert client.get("/stats").status_code == 200
+        tx = {"type": "transfer", "from": sender.address, "to": recv.address, "amount": 5.0, "fee": 0.001, "nonce": 0, "public_key": sender.public_key}
+        canon = canonical_tx_message(tx)
+        tx["tx_id"] = hashlib.sha256(canon.encode("utf-8")).hexdigest()
+        tx["signature"] = sender.sign(canon)
+        assert bc.add_transaction(tx)
         # Seal a new block and verify cached tip validation calls calculate_hash() cleanly
         blk = bc.mine_pending_transactions(bc.chain[0].miner_address)
         assert blk is not None
