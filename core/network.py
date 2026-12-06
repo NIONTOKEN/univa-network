@@ -961,13 +961,60 @@ def update_miner_daemon(req: MinerDaemonUpdateRequest, request: Request):
     return {"status": "ok", **MINER_DAEMON_STATE}
 
 
+class AuthorityUnlockRequest(BaseModel):
+    passphrase: str
+
+
+@app.post("/api/v1/authority/unlock")
+def unlock_authority_vaults(req: AuthorityUnlockRequest, request: Request):
+    """Unlock PoA authority, presale, and tg_game vaults in memory (local loopback only)."""
+    direct_ip = request.client.host if request.client else ""
+    has_proxy = bool(request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for"))
+    if direct_ip not in ("127.0.0.1", "::1", "localhost") or has_proxy:
+        raise HTTPException(403, "Yalnizca yerel loopback (127.0.0.1) uzerinden kilit acilabilir.")
+    from core.wallet import UnivaWallet
+    pin = (req.passphrase or "").strip()
+    if not pin:
+        raise HTTPException(400, "Passphrase gerekli.")
+    auth_vault = os.path.join(BASE_DIR, "vaults", "poa_authority.enc.json")
+    if not os.path.exists(auth_vault):
+        raise HTTPException(404, "poa_authority.enc.json bulunamadi.")
+    try:
+        blockchain.authority_wallet = UnivaWallet.load_encrypted(auth_vault, pin)
+    except Exception:
+        raise HTTPException(401, "Gecersiz otorite kasa sifresi.")
+    MINER_DAEMON_STATE["miner_address"] = blockchain.authority_wallet.address
+    unlocked = [f"poa:{blockchain.authority_wallet.address}"]
+    for label, vname, setter in (
+        ("presale", "presale.enc.json", lambda w: setattr(presale_mgr, "presale_wallet", w)),
+        ("tg_game", "tg_game.enc.json", lambda w: setattr(game_engine, "tg_game_wallet", w)),
+    ):
+        vpath = os.path.join(BASE_DIR, "vaults", vname)
+        if os.path.exists(vpath):
+            try:
+                w = UnivaWallet.load_encrypted(vpath, pin)
+                setter(w)
+                unlocked.append(f"{label}:{w.address}")
+            except Exception:
+                pass
+    return {"status": "ok", "unlocked": unlocked}
+
+
 def _node_auto_miner_loop() -> None:
     """Background PoA sealer that seals a block only when pending transactions exist."""
     from core.blockchain import TARGET_BLOCK_TIME
     MINER_DAEMON_STATE["running"] = True
     time.sleep(3.0)
+    warned_locked = False
     while True:
         try:
+            if getattr(blockchain, "authority_pubkeys", None) and getattr(blockchain, "authority_wallet", None) is None:
+                if len(blockchain.pending_transactions) > 0 and not warned_locked:
+                    print("[POA-SEALER] UYARI: Otorite kasasi kilitli; bekleyen islemler mühürlenmeden mempool'da korunuyor.")
+                    warned_locked = True
+                time.sleep(2.0)
+                continue
+            warned_locked = False
             if MINER_DAEMON_STATE.get("enabled", True) and len(blockchain.pending_transactions) > 0:
                 with MINER_LOCK:
                     should_seal = (
