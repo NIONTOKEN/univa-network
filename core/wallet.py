@@ -367,6 +367,54 @@ class UnivaWallet:
         except Exception:
             return False
 
+    @classmethod
+    def create_new(cls) -> "UnivaWallet":
+        return cls()
+
+    @property
+    def evm_address(self) -> str:
+        return derive_evm_address(self.public_key)
+
+    def to_dict(self) -> dict:
+        return {
+            "address":     self.address,
+            "evm_address": self.evm_address,
+            "public_key":  self.public_key,
+            "private_key": self.private_key,
+            "network":     "UNIVA Network",
+            "format":      "univa... (L1 Native) + 0x... (EVM Mirror)",
+            "length":      len(self.address),
+            "capacity":    "2.48 x 10^37 (31^25)",
+            "version":     "4.0.0",
+        }
+
+    def save(self, path: str = "univa_wallet.json") -> None:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(self.to_dict(), f, indent=2)
+        print(f"[UNIVA] Cuzdan kaydedildi -> {path} | Adres: {self.address} ({len(self.address)} kar)")
+
+    @classmethod
+    def load(cls, path: str = "univa_wallet.json") -> "UnivaWallet":
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and data.get("cipher") == "SHA256-CTR-HMAC":
+            raise ValueError("Encrypted wallet requires load_encrypted(path, passphrase)")
+        w = cls(private_key_hex=data["private_key"])
+        print(f"[UNIVA] Cuzdan yuklendi -> {w.address} (Uzunluk: {len(w.address)})")
+        return w
+
+    def save_encrypted(self, path: str, passphrase: str) -> None:
+        enc_payload = encrypt_wallet_dict(self.to_dict(), passphrase)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(enc_payload, f, indent=2)
+
+    @classmethod
+    def load_encrypted(cls, path: str, passphrase: str) -> "UnivaWallet":
+        with open(path, "r", encoding="utf-8") as f:
+            enc_data = json.load(f)
+        data = decrypt_wallet_dict(enc_data, passphrase)
+        return cls(private_key_hex=data["private_key"])
+
 
 class UnivaPQShield:
     """
@@ -439,7 +487,6 @@ class UnivaPQShield:
         try:
             if not pq_public_key_hex or not pq_signature_hex:
                 return False
-            # pub_seed (16 bytes = 32 hex) + sha512 root (64 bytes = 128 hex) = 160 hex
             if len(pq_public_key_hex) != 160:
                 return False
             sig_bytes = bytes.fromhex(pq_signature_hex)
@@ -456,51 +503,3 @@ class UnivaPQShield:
             return hmac.compare_digest(calc_root, expected_root)
         except Exception:
             return False
-
-    @classmethod
-    def create_new(cls) -> "UnivaWallet":
-        return cls()
-
-    @property
-    def evm_address(self) -> str:
-        return derive_evm_address(self.public_key)
-
-    def to_dict(self) -> dict:
-        return {
-            "address":     self.address,
-            "evm_address": self.evm_address,
-            "public_key":  self.public_key,
-            "private_key": self.private_key,
-            "network":     "UNIVA Network",
-            "format":      "univa... (L1 Native) + 0x... (EVM Mirror)",
-            "length":      len(self.address),
-            "capacity":    "2.48 x 10^37 (31^25)",
-            "version":     "4.0.0",
-        }
-
-    def save(self, path: str = "univa_wallet.json") -> None:
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(self.to_dict(), f, indent=2)
-        print(f"[UNIVA] Cuzdan kaydedildi -> {path} | Adres: {self.address} ({len(self.address)} kar)")
-
-    @classmethod
-    def load(cls, path: str = "univa_wallet.json") -> "UnivaWallet":
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        if isinstance(data, dict) and data.get("cipher") == "SHA256-CTR-HMAC":
-            raise ValueError("Encrypted wallet requires load_encrypted(path, passphrase)")
-        w = cls(private_key_hex=data["private_key"])
-        print(f"[UNIVA] Cuzdan yuklendi -> {w.address} (Uzunluk: {len(w.address)})")
-        return w
-
-    def save_encrypted(self, path: str, passphrase: str) -> None:
-        enc_payload = encrypt_wallet_dict(self.to_dict(), passphrase)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(enc_payload, f, indent=2)
-
-    @classmethod
-    def load_encrypted(cls, path: str, passphrase: str) -> "UnivaWallet":
-        with open(path, "r", encoding="utf-8") as f:
-            enc_data = json.load(f)
-        data = decrypt_wallet_dict(enc_data, passphrase)
-        return cls(private_key_hex=data["private_key"])

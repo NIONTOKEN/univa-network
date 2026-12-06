@@ -310,13 +310,24 @@ def test_v5_pure_sha256_signing_and_legacy_compat():
 
 
 def test_v5_post_quantum_wots_hybrid_shield():
+    import hashlib
     from core.wallet import UnivaPQShield
-    from core.transaction import build_transfer_tx, canonical_tx_message, verify_transaction
+    from core.transaction import canonical_tx_message, verify_transaction
 
     sender = UnivaWallet()
     recv = UnivaWallet()
-    tx = build_transfer_tx(sender, recv.address, 10.0, nonce=0)
+    tx = {
+        "type": "transfer",
+        "from": sender.address,
+        "to": recv.address,
+        "amount": 10.0,
+        "fee": 0.001,
+        "nonce": 0,
+        "public_key": sender.public_key,
+    }
     canon = canonical_tx_message(tx)
+    tx["tx_id"] = hashlib.sha256(canon.encode("utf-8")).hexdigest()
+    tx["signature"] = sender.sign(canon)
 
     pq_sig_bundle = UnivaPQShield.sign(sender.private_key, canon, index=0)
     tx["pq_public_key"] = pq_sig_bundle["pq_public_key"]
