@@ -1078,7 +1078,7 @@ class Blockchain:
             and self.height == cached_key[0] + 1
             and self.chain
             and self.last_block.previous_hash == cached_key[1]
-            and self.last_block.hash == self.last_block.compute_hash()
+            and self.last_block.hash == self.last_block.calculate_hash()
         ):
             chain_ok = True
             self._stats_valid_key = tip_key

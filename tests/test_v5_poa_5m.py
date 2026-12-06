@@ -361,3 +361,22 @@ def test_v5_security_headers_and_admin_auth():
         headers={"x-forwarded-for": "8.8.8.8"},
     )
     assert r_unauth.status_code == 403
+
+
+def test_v5_stats_after_new_block_cache_hit():
+    orig_bc = net.blockchain
+    try:
+        bc = Blockchain(auto_load_path=None, network="mainnet")
+        bc.authority_pubkeys = set()
+        net.blockchain = bc
+        client = TestClient(net.app)
+        assert client.get("/stats").status_code == 200
+        # Seal a new block and verify cached tip validation calls calculate_hash() cleanly
+        blk = bc.mine_pending_transactions(bc.chain[0].miner_address)
+        assert blk is not None
+        r2 = client.get("/stats")
+        assert r2.status_code == 200
+        assert r2.json()["height"] == 1
+        assert r2.json()["chain_valid"] is True
+    finally:
+        net.blockchain = orig_bc
