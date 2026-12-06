@@ -42,24 +42,18 @@ def send_welcome(chat_id, first_name, lang="en", ref_code=""):
     is_tr = str(lang or "").lower().startswith("tr")
     if is_tr:
         welcome_text = (
-            f"👋 **Merhaba {first_name}!**\n\n"
-            "🌐 **UNIVA Network v5.0 Resmi Cüzdan & Topluluk Botuna Hoş Geldiniz.**\n\n"
-            "⚡ **Egemen Layer 1 Blokzincir (PoA)**\n"
-            "💎 **5.000.000 UNIVA Sabit Arz (Sıfır Enflasyon)**\n"
-            "🔒 **Kurucu & Ekip Payları Zincir İçi Zaman Kilitli (6 Ay + 2 Ayda 1)**\n"
-            "🔗 **Ethereum / EVM Uyumlu RPC (Chain ID: 210001)**\n\n"
+            f"👋 Merhaba {first_name}!\n\n"
+            "🌐 UNIVA Network v5.0 Resmi Cüzdan & Topluluk Botuna Hoş Geldiniz.\n\n"
+            "⚡ Egemen Layer 1 Blokzincir (PoA)\n\n"
             "Cüzdanınızı açmak, QR ile transfer yapmak veya token dağılımını incelemek için aşağıdaki butona dokunun! 👇"
         )
         btn_app = "🚀 UNIVA Cüzdanını Aç"
         btn_about = "ℹ️ Biz Kimiz & Vizyon"
     else:
         welcome_text = (
-            f"👋 **Hello {first_name}!**\n\n"
-            "🌐 **Welcome to the Official UNIVA Network v5.0 Wallet & Community Bot.**\n\n"
-            "⚡ **Sovereign Layer 1 Blockchain (PoA)**\n"
-            "💎 **5,000,000 UNIVA Fixed Supply (Zero Inflation)**\n"
-            "🔒 **Founder & Team Vesting Enforced On-Chain (6m Cliff + 2m Steps)**\n"
-            "🔗 **Ethereum / EVM Compatible RPC (Chain ID: 210001)**\n\n"
+            f"👋 Hello {first_name}!\n\n"
+            "🌐 Welcome to the Official UNIVA Network v5.0 Wallet & Community Bot.\n\n"
+            "⚡ Sovereign Layer 1 Blockchain (PoA)\n\n"
             "Tap below to open your wallet, send/receive via QR, or explore the network! 👇"
         )
         btn_app = "🚀 Open UNIVA Wallet"
