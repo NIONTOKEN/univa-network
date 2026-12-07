@@ -15,6 +15,7 @@ univa_master_auth.json
 clean_chain.json
 cloudflared.exe
 *.txt
+!requirements.txt
 *.zip
 *.log
 node_modules/
