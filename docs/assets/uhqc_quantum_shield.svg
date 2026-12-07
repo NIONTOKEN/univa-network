@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrowViolet" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#7C3AED"/>
+    </marker>
+  </defs>
+
+  <g id="layer-background">
+    <rect width="960" height="540" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="24" y="20" width="912" height="58" rx="12" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="1.5"/>
+    <text x="44" y="46" font-size="20" font-weight="800" fill="#4C1D95">UHQC Component 3 — Quantum Shield (Standardized Post-Quantum Cryptography)</text>
+    <text x="44" y="66" font-size="12" font-weight="600" fill="#6D28D9">Source: core/uhqc/quantum_shield.py · OpenSSL 3.5+ / cryptography 49.0 · NIST FIPS 203 &amp; FIPS 204 (Zero Homegrown PQ)</text>
+  </g>
+
+  <g id="layer-domain-sep">
+    <rect x="44" y="104" width="872" height="56" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="64" y="128" font-size="13" font-weight="800" fill="#0F172A">1. Canonical Domain Separation Layer</text>
+    <text x="64" y="147" font-size="11.5" font-family="monospace" fill="#1E293B">framed = "UNIVA-UHQC-V1|" + domain + "|" + SHA256(canonical_payload)</text>
+  </g>
+
+  <g id="layer-hybrid-signatures">
+    <rect x="44" y="180" width="424" height="236" rx="14" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+    <text x="256" y="208" text-anchor="middle" font-size="15" font-weight="800" fill="#1E40AF">2A. Hybrid Consensus Signatures</text>
+    <text x="256" y="226" text-anchor="middle" font-size="11" fill="#3B82F6">Both MUST pass in verify_hybrid() — No fallback bypass</text>
+
+    <rect x="64" y="242" width="182" height="106" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
+    <text x="155" y="266" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">Classical Branch</text>
+    <text x="155" y="286" text-anchor="middle" font-size="11" font-family="monospace" fill="#1E40AF">ECDSA secp256k1</text>
+    <text x="155" y="305" text-anchor="middle" font-size="10.5" fill="#475569">Pure SHA-256 Digest</text>
+    <text x="155" y="322" text-anchor="middle" font-size="10.5" fill="#475569">Pub: 64 B · Sig: 64 B</text>
+    <text x="155" y="338" text-anchor="middle" font-size="10" fill="#475569">L1 &amp; EVM Address Bind</text>
+
+    <rect x="266" y="242" width="182" height="106" rx="10" fill="#F5F3FF" stroke="#C4B5FD"/>
+    <text x="357" y="266" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4C1D95">Post-Quantum Branch</text>
+    <text x="357" y="286" text-anchor="middle" font-size="11" font-family="monospace" fill="#5B21B6">NIST FIPS 204 ML-DSA-65</text>
+    <text x="357" y="305" text-anchor="middle" font-size="10.5" fill="#475569">Module-Lattice (Dilithium)</text>
+    <text x="357" y="322" text-anchor="middle" font-size="10.5" fill="#475569">Pub: 1952 B · Sig: 3309 B</text>
+    <text x="357" y="338" text-anchor="middle" font-size="10" fill="#475569">Quantum-Resistant (Cat 3)</text>
+
+    <rect x="64" y="360" width="384" height="40" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+    <text x="256" y="384" text-anchor="middle" font-size="12" font-weight="800" fill="#065F46">AND-Gate: ECDSA_OK &amp;&amp; ML-DSA-65_OK -> Consensus Valid</text>
+  </g>
+
+  <g id="layer-p2p-kem">
+    <rect x="492" y="180" width="424" height="236" rx="14" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+    <text x="704" y="208" text-anchor="middle" font-size="15" font-weight="800" fill="#5B21B6">2B. Quantum-Safe P2P Session KEM</text>
+    <text x="704" y="226" text-anchor="middle" font-size="11" fill="#6D28D9">Harvest-Now-Decrypt-Later Protection</text>
+
+    <rect x="512" y="242" width="384" height="48" rx="8" fill="#F5F3FF" stroke="#DDD6FE"/>
+    <text x="704" y="263" text-anchor="middle" font-size="12" font-weight="800" fill="#4C1D95">NIST FIPS 203 ML-KEM-768 Key Encapsulation</text>
+    <text x="704" y="280" text-anchor="middle" font-size="10.5" fill="#5B21B6">Pub: 1184 B · Ciphertext: 1088 B · Shared Secret: 32 B</text>
+
+    <rect x="512" y="302" width="384" height="42" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="704" y="321" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">HKDF-SHA256 Session Key Derivation</text>
+    <text x="704" y="337" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#475569">session_key_256 = HKDF(shared_secret, info="UNIVA-P2P-MLKEM768")</text>
+
+    <rect x="512" y="356" width="384" height="44" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+    <text x="704" y="376" text-anchor="middle" font-size="12" font-weight="800" fill="#065F46">AES-256-GCM Authenticated Transport Envelope</text>
+    <text x="704" y="392" text-anchor="middle" font-size="10.5" fill="#047857">12-byte random nonce + AAD="UNIVA-UHQC-P2P"</text>
+  </g>
+
+  <g id="layer-footer">
+    <rect x="44" y="434" width="872" height="78" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="64" y="458" font-size="13" font-weight="800" fill="#0F172A">Engineering &amp; Honest Boundary Statement</text>
+    <text x="64" y="479" font-size="11.5" fill="#334155">• 100% Standardized Primitives: Zero custom lattice or ad-hoc PQ math; relies strictly on OpenSSL/cryptography FIPS 203 &amp; 204.</text>
+    <text x="64" y="497" font-size="11.5" fill="#334155">• Scope Distinction: Node/Validator consensus &amp; P2P channels run full ML-DSA-65 + ML-KEM-768; Browser PWA uses secp256k1 until WASM PQ.</text>
+  </g>
+
+  <g id="layer-connectors">
+    <line x1="256" y1="160" x2="256" y2="174" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+    <line x1="704" y1="160" x2="704" y2="174" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#arrowViolet)"/>
+  </g>
+</svg>

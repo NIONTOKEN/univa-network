@@ -533,6 +533,30 @@ async def handle_peers_list(ws, peer_id: str, payload: dict):
         pass
 
 
+async def handle_uhqc_message(ws, peer_id: str, payload: dict):
+    """Forward verified P2P UHQC consensus messages to the node's FinalityEngine."""
+    uhqc = getattr(_blockchain_ref, "uhqc_engine", None) if _blockchain_ref else None
+    if uhqc is None or not isinstance(payload, dict):
+        return
+    uhqc_msg = payload.get("uhqc_msg", payload)
+    mtype = uhqc_msg.get("msg_type") if isinstance(uhqc_msg, dict) else None
+    if mtype == "UHQC_PROPOSAL":
+        ok, _ = uhqc.receive_proposal_message(uhqc_msg)
+        if not ok:
+            record_peer_misbehavior(peer_id, 25, "invalid_uhqc_proposal")
+    elif mtype == "UHQC_EVIDENCE_DOUBLE_VOTE":
+        ev = (uhqc_msg.get("payload") or {}).get("evidence", uhqc_msg.get("payload"))
+        if isinstance(ev, dict):
+            uhqc.validators.apply_double_vote_evidence(ev)
+    elif mtype == "UHQC_HEARTBEAT":
+        ok, _ = uhqc.protocol.verify_message(uhqc_msg, uhqc.validators, require_active=True)
+        if ok:
+            vid = uhqc_msg.get("sender_id")
+            if vid in uhqc.validators.validators:
+                uhqc.validators.validators[vid]["last_heartbeat"] = time.time()
+                uhqc.ant.record_route_metric(peer_id, 25.0, success=True)
+
+
 # Mesaj yönlendirici
 MSG_HANDLERS = {
     "handshake":      handle_handshake,
@@ -543,6 +567,7 @@ MSG_HANDLERS = {
     "ping":           handle_ping,
     "get_peers":      handle_get_peers,
     "peers_list":     handle_peers_list,
+    "uhqc_consensus": handle_uhqc_message,
 }
 
 

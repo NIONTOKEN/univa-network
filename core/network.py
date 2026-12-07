@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Any, Dict, Optional, List
 import hashlib
+import hmac
 import json
 import os
 import sys
@@ -2604,3 +2605,161 @@ def api_tokenomics_live():
         "categories": categories,
         "feed": feed[:30],
     }
+
+
+# ─── UHQC (UNIVA HYBRID QUORUM CONSENSUS) ENGINE & API ─────────────────────────
+from core.uhqc import FinalityEngine as _UhqcFinalityEngine
+
+uhqc_engine = _UhqcFinalityEngine(chain_id=blockchain.chain_id)
+blockchain.uhqc_engine = uhqc_engine
+
+
+class UhqcRegisterValidatorRequest(BaseModel):
+    validator_id: str
+    ecdsa_pubkey: str
+    mldsa65_pubkey: str
+    mlkem768_pubkey: str
+    ecdsa_sig: str
+    mldsa65_sig: str
+    moniker: str = ""
+
+
+class UhqcAuthorizeValidatorRequest(BaseModel):
+    validator_id: str
+    weight: int = 1
+
+
+class UhqcHeartbeatRequest(BaseModel):
+    validator_id: str
+    height: int
+    ecdsa_sig: str
+    mldsa65_sig: str
+
+
+class UhqcRejoinRequest(BaseModel):
+    validator_id: str
+    current_height: int
+    current_tip_hash: str
+    ecdsa_sig: str
+    mldsa65_sig: str
+
+
+@app.get("/api/v1/uhqc/status")
+def api_uhqc_status():
+    return {
+        **uhqc_engine.snapshot(),
+        "chain_height": blockchain.height,
+        "chain_id": blockchain.chain_id,
+    }
+
+
+@app.get("/api/v1/uhqc/validators")
+def api_uhqc_validators():
+    vals = []
+    for vid, rec in uhqc_engine.validators.validators.items():
+        vals.append({
+            "validator_id": vid,
+            "moniker": rec["moniker"],
+            "status": rec["status"],
+            "weight": rec["weight"],
+            "pheromone": uhqc_engine.ant.get_pheromone(vid),
+            "missed_rounds": rec["missed_rounds"],
+            "proposals_committed": rec["proposals_committed"],
+            "votes_cast": rec["votes_cast"],
+            "mldsa65_pubkey_prefix": rec["mldsa65_pubkey"][:32] + "...",
+            "mlkem768_pubkey_prefix": rec["mlkem768_pubkey"][:32] + "...",
+        })
+    return {
+        "total_active_weight": uhqc_engine.validators.total_active_weight(),
+        "validators": vals,
+    }
+
+
+@app.get("/api/v1/uhqc/finality")
+def api_uhqc_finality():
+    certs = [
+        {
+            "height": h,
+            "round": qc["round"],
+            "block_hash": qc["block_hash"],
+            "proposer_id": qc["proposer_id"],
+            "voted_weight": qc["voted_weight"],
+            "total_active_weight": qc["total_active_weight"],
+            "bee_confidence": qc["bee_confidence"],
+            "voter_count": qc["voter_count"],
+            "finalized_at": qc["finalized_at"],
+        }
+        for h, qc in sorted(uhqc_engine.finality_certificates.items(), reverse=True)[:25]
+    ]
+    return {
+        "finalized_height": uhqc_engine.finalized_height,
+        "finalized_block_hash": uhqc_engine.finalized_block_hash,
+        "certificates": certs,
+        "double_vote_evidence": uhqc_engine.validators.double_vote_evidence[-20:],
+    }
+
+
+@app.post("/api/v1/uhqc/validators/register")
+def api_uhqc_register_validator(req: UhqcRegisterValidatorRequest):
+    ok, reason = uhqc_engine.validators.register_validator(
+        validator_id=req.validator_id,
+        ecdsa_pubkey=req.ecdsa_pubkey,
+        mldsa65_pubkey=req.mldsa65_pubkey,
+        mlkem768_pubkey=req.mlkem768_pubkey,
+        ecdsa_sig=req.ecdsa_sig,
+        mldsa65_sig=req.mldsa65_sig,
+        moniker=req.moniker,
+        network=blockchain.network,
+    )
+    if not ok:
+        raise HTTPException(400, f"Validator kaydi reddedildi: {reason}")
+    return {"status": "ok", "state": reason, "validator_id": req.validator_id}
+
+
+@app.post("/api/v1/uhqc/validators/authorize")
+def api_uhqc_authorize_validator(req: UhqcAuthorizeValidatorRequest, request: Request):
+    if not _is_authorized_admin_request(request):
+        raise HTTPException(403, "Validator yetkilendirmesi yalnizca yetkili yerel dugum/Master Admin ile yapilabilir.")
+    ok, reason = uhqc_engine.validators.authorize_validator(
+        req.validator_id, weight=req.weight, authorized_by_admin=True
+    )
+    if not ok:
+        raise HTTPException(400, f"Validator yetkilendirme hatasi: {reason}")
+    return {"status": "ok", "state": reason, "validator_id": req.validator_id, "weight": req.weight}
+
+
+@app.post("/api/v1/uhqc/validators/heartbeat")
+def api_uhqc_heartbeat(req: UhqcHeartbeatRequest):
+    ok, reason = uhqc_engine.validators.record_heartbeat(
+        req.validator_id, req.height, req.ecdsa_sig, req.mldsa65_sig
+    )
+    if not ok:
+        raise HTTPException(400, f"Heartbeat reddedildi: {reason}")
+    return {"status": "ok", "state": reason}
+
+
+@app.post("/api/v1/uhqc/validators/rejoin")
+def api_uhqc_rejoin(req: UhqcRejoinRequest):
+    ok, reason = uhqc_engine.validators.request_rejoin(
+        req.validator_id, req.current_height, req.current_tip_hash, req.ecdsa_sig, req.mldsa65_sig
+    )
+    if not ok:
+        raise HTTPException(400, f"Yeniden katilim reddedildi: {reason}")
+    return {"status": "ok", "state": reason}
+
+
+@app.get("/api/v1/uhqc/svg/{diagram_name}")
+def api_uhqc_svg(diagram_name: str):
+    allowed = {
+        "bee": "uhqc_bee_intelligence.svg",
+        "ant": "uhqc_ant_colony.svg",
+        "quantum": "uhqc_quantum_shield.svg",
+        "architecture": "uhqc_architecture.svg",
+    }
+    fname = allowed.get(diagram_name.strip().lower())
+    if not fname:
+        raise HTTPException(404, "Bilinmeyen UHQC diyagrami")
+    fpath = os.path.join(BASE_DIR, "docs", "assets", fname)
+    if not os.path.exists(fpath):
+        raise HTTPException(404, f"{fname} bulunamadi")
+    return FileResponse(fpath, media_type="image/svg+xml")

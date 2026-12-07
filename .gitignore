@@ -25,3 +25,8 @@ legacy_backup/
 vaults/
 *.enc.json
 univa_genesis_manifest.json
+univa_dex_state.json
+univa_dex_state.json.bak
+univa_game_state.json
+univa_uhqc_state.json
+univa_uhqc_state.json.bak

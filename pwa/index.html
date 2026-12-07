@@ -1734,6 +1734,74 @@
           </div>
         </div>
 
+        <!-- UHQC HYBRID QUORUM CONSENSUS & QUANTUM SHIELD MONITOR -->
+        <div class="card" style="padding:16px 20px;margin-bottom:14px;border:1px solid #CBD5E1;background:#FFFFFF;">
+          <div class="card-header" style="margin-bottom:0;padding-bottom:0;border-bottom:none;cursor:pointer;" onclick="toggleDashPanel('dash-uhqc-body', 'dash-uhqc-chev'); fetchUhqcDashboard();">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="card-title" style="margin:0;">🐝🐜🛡️ UHQC Konsensüs & Post-Kuantum Kalkanı</div>
+              <span class="badge badge-native" id="uhqc-pq-badge" style="font-size:0.68rem;">NIST FIPS 204 ML-DSA-65 + FIPS 203 ML-KEM-768</span>
+            </div>
+            <span id="dash-uhqc-chev" style="font-size:0.8rem;color:var(--blue);font-weight:800;">▼</span>
+          </div>
+          <div id="dash-uhqc-body" style="display:block;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
+              <div class="stat-box" style="padding:12px;">
+                <div class="stat-label">Kesinleşen Yükseklik</div>
+                <div class="stat-num" id="uhqc-finalized-h" style="font-size:1.2rem;color:var(--blue);">0</div>
+                <div class="stat-sub">Finality QC (≥ 2/3)</div>
+              </div>
+              <div class="stat-box" style="padding:12px;">
+                <div class="stat-label">Aktif Doğrulayıcılar</div>
+                <div class="stat-num" id="uhqc-active-vals" style="font-size:1.2rem;color:var(--success);">0</div>
+                <div class="stat-sub" id="uhqc-val-sub">Kayıtlı: 0 · Cezalı: 0</div>
+              </div>
+              <div class="stat-box" style="padding:12px;">
+                <div class="stat-label">🐝 Bee Güven Skoru</div>
+                <div class="stat-num" id="uhqc-bee-score" style="font-size:1.2rem;color:#B45309;">0.00</div>
+                <div class="stat-sub" id="uhqc-bee-sub">Engellenen Anomali: 0</div>
+              </div>
+              <div class="stat-box" style="padding:12px;">
+                <div class="stat-label">🐜 Ant Feromon Akışı</div>
+                <div class="stat-num" id="uhqc-ant-max" style="font-size:1.2rem;color:#0F766E;">—</div>
+                <div class="stat-sub" id="uhqc-pq-algo">ML-DSA-65 · ML-KEM-768</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <button type="button" class="btn btn-sm btn-metallic" onclick="previewUhqcDiagram('architecture', 'Birleşik UHQC Mimarisi')">🧩 UHQC Mimari SVG</button>
+              <button type="button" class="btn btn-sm btn-metallic" onclick="previewUhqcDiagram('bee', 'Bee Intelligence (Kolektif Doğrulama)')">🐝 Bee SVG</button>
+              <button type="button" class="btn btn-sm btn-metallic" onclick="previewUhqcDiagram('ant', 'Ant Colony Engine (Adaptif Organizasyon)')">🐜 Ant SVG</button>
+              <button type="button" class="btn btn-sm btn-metallic" onclick="previewUhqcDiagram('quantum', 'Quantum Shield (NIST FIPS 203/204)')">🛡️ Quantum SVG</button>
+            </div>
+
+            <div id="uhqc-svg-preview-box" style="display:none;margin-bottom:14px;padding:12px;border:1px solid var(--border);border-radius:12px;background:#F8FAFC;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong id="uhqc-svg-title" style="font-size:0.84rem;"></strong>
+                <button type="button" class="btn btn-sm" onclick="document.getElementById('uhqc-svg-preview-box').style.display='none'">✕</button>
+              </div>
+              <img id="uhqc-svg-img" src="" alt="UHQC Architecture Diagram" style="width:100%;max-height:420px;object-fit:contain;border-radius:8px;background:#FFFFFF;" />
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Doğrulayıcı</th>
+                    <th>Durum</th>
+                    <th>Ağırlık</th>
+                    <th>🐜 Feromon</th>
+                    <th>Önerilen / Oy</th>
+                    <th>PQ Kimlik</th>
+                  </tr>
+                </thead>
+                <tbody id="uhqc-validators-tbody">
+                  <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:14px;">UHQC doğrulayıcı verisi bekleniyor...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <!-- COLLAPSIBLE ADDRESSES & BALANCES -->
         <div class="card" style="padding:16px 20px;">
           <div class="card-header" style="margin-bottom:0;padding-bottom:0;border-bottom:none;cursor:pointer;" onclick="toggleDashPanel('dash-miners-body', 'dash-miners-chev')">
@@ -3323,6 +3391,50 @@ Block Explorer: https://univa-network-l1.vercel.app
       return null;
     }
 
+    async function fetchUhqcDashboard() {
+      const [st, vr] = await Promise.all([
+        apiCall('/api/v1/uhqc/status'),
+        apiCall('/api/v1/uhqc/validators')
+      ]);
+      if (st && st.validator_counts) {
+        const fh = document.getElementById('uhqc-finalized-h');
+        const av = document.getElementById('uhqc-active-vals');
+        const vs = document.getElementById('uhqc-val-sub');
+        const bs = document.getElementById('uhqc-bee-score');
+        const bsub = document.getElementById('uhqc-bee-sub');
+        const am = document.getElementById('uhqc-ant-max');
+        if (fh) fh.textContent = '#' + (st.finalized_height ?? 0);
+        if (av) av.textContent = st.validator_counts.active ?? 0;
+        if (vs) vs.textContent = `Kayıtlı: ${st.validator_counts.total ?? 0} · Cezalı/Düşen: ${(st.validator_counts.slashed ?? 0) + (st.validator_counts.offline_jailed ?? 0)}`;
+        if (bs && st.bee_intelligence) bs.textContent = Number(st.bee_intelligence.last_confidence_score || 0).toFixed(2);
+        if (bsub && st.bee_intelligence) bsub.textContent = `Engellenen Anomali: ${st.bee_intelligence.total_anomalies_blocked ?? 0}`;
+        const phs = st.ant_colony && st.ant_colony.validator_pheromones ? Object.values(st.ant_colony.validator_pheromones) : [];
+        if (am) am.textContent = phs.length ? Math.max(...phs.map(Number)).toFixed(2) : '0.00';
+      }
+      const tbody = document.getElementById('uhqc-validators-tbody');
+      if (tbody && vr && Array.isArray(vr.validators)) {
+        tbody.innerHTML = vr.validators.length
+          ? vr.validators.map(v => `<tr>
+              <td class="mono" style="font-size:0.74rem;"><strong>${escapeHtml(v.moniker || '')}</strong><br><span style="color:var(--text-muted);">${escapeHtml(v.validator_id.slice(0, 18))}...</span></td>
+              <td><span class="badge ${v.status === 'ACTIVE' ? 'badge-live' : 'badge-native'}" style="font-size:0.68rem;">${escapeHtml(v.status)}</span></td>
+              <td class="mono">${v.weight}</td>
+              <td class="mono">${Number(v.pheromone || 0).toFixed(2)}</td>
+              <td class="mono">${v.proposals_committed} / ${v.votes_cast}</td>
+              <td class="mono" style="font-size:0.7rem;">${escapeHtml(v.mldsa65_pubkey_prefix || '')}</td>
+            </tr>`).join('')
+          : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:14px;">Henüz UHQC doğrulayıcı kaydedilmedi (PoA uyumluluk modu aktif).</td></tr>';
+      }
+    }
+
+    function previewUhqcDiagram(name, title) {
+      const box = document.getElementById('uhqc-svg-preview-box');
+      const img = document.getElementById('uhqc-svg-img');
+      const ttl = document.getElementById('uhqc-svg-title');
+      if (ttl) ttl.textContent = title;
+      if (img) img.src = NODE_URL + '/api/v1/uhqc/svg/' + encodeURIComponent(name);
+      if (box) box.style.display = 'block';
+    }
+
     async function fetchLiveStats() {
       const stats = await apiCall('/stats');
       const pill = document.getElementById('header-net-pill');
@@ -3364,6 +3476,7 @@ Block Explorer: https://univa-network-l1.vercel.app
         fetchWalletBalance();
         fetchLiveTokenomics();
         fetchLiveHistory();
+        fetchUhqcDashboard();
       } else {
         nodeConnected = false;
         pill.classList.add('offline');

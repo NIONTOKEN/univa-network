@@ -73,6 +73,7 @@ class Block:
         merkle_root: str = None,
         authority_pubkey: str = "",
         authority_sig: str = "",
+        uhqc_qc: Optional[dict] = None,
     ):
         self.index            = index
         self.timestamp        = timestamp or time.time()
@@ -85,6 +86,7 @@ class Block:
         self.merkle_root      = merkle_root or calculate_merkle_root(transactions)
         self.authority_pubkey = authority_pubkey or ""
         self.authority_sig    = authority_sig or ""
+        self.uhqc_qc          = uhqc_qc
         self.hash             = self.calculate_hash()
 
     def calculate_hash(self) -> str:
@@ -134,6 +136,8 @@ class Block:
             d["authority_pubkey"] = self.authority_pubkey
         if self.authority_sig:
             d["authority_sig"] = self.authority_sig
+        if self.uhqc_qc:
+            d["uhqc_qc"] = self.uhqc_qc
         return d
 
     @classmethod
@@ -150,6 +154,7 @@ class Block:
             merkle_root      = d.get("merkle_root"),
             authority_pubkey = d.get("authority_pubkey", ""),
             authority_sig    = d.get("authority_sig", ""),
+            uhqc_qc          = d.get("uhqc_qc"),
         )
         b.hash = d["hash"]
         return b
@@ -175,6 +180,7 @@ class Blockchain:
         manifest                  = load_genesis_manifest()
         self.authority_pubkeys    = set(manifest.get("authority_pubkeys", []))
         self.authority_wallet     = None
+        self.uhqc_engine          = None
 
         # Guvenli Baslatma: Eger diskte zincir varsa ASLA SIFIRLAMA, dogrudan yukle!
         if auto_load_path and os.path.exists(auto_load_path):
@@ -726,7 +732,18 @@ class Blockchain:
                     return False
                 if not validate_address(block.miner_address, network=self.network):
                     return False
-                if getattr(self, "authority_pubkeys", None):
+                uhqc_ok = False
+                if block.uhqc_qc is not None:
+                    if not getattr(self, "uhqc_engine", None):
+                        return False
+                    if (
+                        str(block.uhqc_qc.get("block_hash", "")).lower() != block.hash.lower()
+                        or int(block.uhqc_qc.get("height", -1)) != block.index
+                        or not self.uhqc_engine.verify_quorum_certificate(block.uhqc_qc)[0]
+                    ):
+                        return False
+                    uhqc_ok = True
+                if getattr(self, "authority_pubkeys", None) and not uhqc_ok:
                     from core.wallet import UnivaWallet
                     if (
                         block.authority_pubkey not in self.authority_pubkeys
@@ -953,8 +970,19 @@ class Blockchain:
                 if cur.timestamp <= self._median_for_chain(candidate_chain[:i], 11) or cur.timestamp > time.time() + 7200:
                     return False, 0.0, INITIAL_DIFF
                 if not validate_address(cur.miner_address, network=self.network):
-                    return False, 0.0, INITIAL_DIFF
-                if getattr(self, "authority_pubkeys", None):
+                    return False
+                uhqc_ok = False
+                if cur.uhqc_qc is not None:
+                    if not getattr(self, "uhqc_engine", None):
+                        return False, 0.0, INITIAL_DIFF
+                    if (
+                        str(cur.uhqc_qc.get("block_hash", "")).lower() != cur.hash.lower()
+                        or int(cur.uhqc_qc.get("height", -1)) != cur.index
+                        or not self.uhqc_engine.verify_quorum_certificate(cur.uhqc_qc)[0]
+                    ):
+                        return False, 0.0, INITIAL_DIFF
+                    uhqc_ok = True
+                if getattr(self, "authority_pubkeys", None) and not uhqc_ok:
                     from core.wallet import UnivaWallet
                     if (
                         cur.authority_pubkey not in self.authority_pubkeys
@@ -1020,6 +1048,12 @@ class Blockchain:
                 ]
                 if not candidate or candidate[0].hash != self.chain[0].hash:
                     return False
+                uhqc = getattr(self, "uhqc_engine", None)
+                if uhqc is not None and getattr(uhqc, "finalized_height", 0) > 0:
+                    fh = int(uhqc.finalized_height)
+                    fhash = str(uhqc.finalized_block_hash).lower()
+                    if len(candidate) <= fh or candidate[fh].hash.lower() != fhash:
+                        return False
                 if self.calculate_chain_work(candidate) <= self.calculate_chain_work(self.chain):
                     return False
                 valid, total_subsidy, next_diff = self._validate_chain_state(candidate)
